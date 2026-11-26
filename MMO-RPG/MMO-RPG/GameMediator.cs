@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.Remoting.Channels;
+using System.Runtime.Remoting.Messaging;
 
 namespace MMO_RPG
 {
@@ -16,7 +17,7 @@ namespace MMO_RPG
             this.gameField = gameField;
         }
 
-        public Unit CreateUnit(string type, int baseId, int x, int y)
+        public Unit CreateUnit(UnitType type, int baseId, int x, int y)
         {
             Base gameBase = bases[baseId];
             IUnitFactory factory = FactoryCreator.GetFactory(type);
@@ -145,8 +146,10 @@ namespace MMO_RPG
             unitDefense.TakeDamage(damage);
         }
 
-        public void AttackBase(Unit unit, Base gameBase)
+        public void AttackBase(int attackerId, int baseId)
         {
+            Unit unit = gameField.UnitById(attackerId);
+            Base gameBase = gameField.BaseById(baseId);
             if (unit == null)
             {
                 throw new ArgumentNullException(nameof(unit));
@@ -173,8 +176,31 @@ namespace MMO_RPG
             gameBase.TakeDamage(damage);
         }
 
-        public void CreateNeutral(NeutralObjects neutral)
+        public void CreateNeutral(NeutralType type, int x, int y, int resources)
         {
+            NeutralObjects neutral;
+
+            switch (type)
+            {
+                case NeutralType.Chest:
+                    if (resources <= 0)
+                    {
+                        throw new ArgumentException("Resources must be positive");
+                    }
+                    neutral = new Chest(x, y, resources);
+                    break;
+                case NeutralType.Altar:
+                    neutral = new Altar(x, y);
+                    break;
+                case NeutralType.Trap:
+                    neutral = new Trap(x, y);
+                    break;
+                case NeutralType.Source:
+                    neutral = new EnergySource(x, y);
+                    break;
+                default:
+                    throw new ArgumentException("Unknown neutral object type");
+            }
             if (neutral == null)
             {
                 throw new ArgumentNullException(nameof(neutral));
@@ -200,5 +226,20 @@ namespace MMO_RPG
             gameField.RemoveNeutral(neutral);
         }
 
+        public void HealUnit(int unitId, int amount)
+        {
+            Unit unit = gameField.UnitById(unitId);
+            if (amount <= 0)
+            {
+                throw new ArgumentException("Heal must be positive");
+            }
+
+            if (unit.Health.IsDead())
+            {
+                throw new InvalidOperationException("Unit is dead");
+            }
+
+            unit.Health.Increase(amount);
+        }
     }
 }

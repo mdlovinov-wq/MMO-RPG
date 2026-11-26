@@ -17,7 +17,7 @@ namespace MMO_RPG
             mediator = new GameMediator(field);
         }
 
-        public Unit CreateUnit(string type, int baseId, int x, int y)
+        public Unit CreateUnit(UnitType type, int baseId, int x, int y)
         {
             return mediator.CreateUnit(type, baseId, x, y);
         }
@@ -32,5 +32,19 @@ namespace MMO_RPG
             mediator.AttackUnit(attackerId, targetId);
         }
 
+        public void AttackBase(int attackerId, int baseId)
+        {
+            mediator.AttackBase(attackerId, baseId)
+        }
+
+        public void CreateNeutral(NeutralType type, int x, int y, int resources = 0)
+        {
+            mediator.CreateNeutral(type, int x, int y, resources);
+        }
+        
+        public void HealUnit(int unitId, int amount)
+        {
+            mediator.HealUnit(unitId, amount);
+        }
     }
 }

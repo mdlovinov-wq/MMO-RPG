@@ -5,13 +5,15 @@ namespace MMO_RPG
     internal interface IGameFacade
     {
 
-        Unit CreateUnit(string type, int baseId, int x, int y);
+        Unit CreateUnit(UnitType type, int baseId, int x, int y);
         void MoveUnit(int unitId, Direction direction);
         void AttackUnit(int attackerId, int targetId);
-        void AttackBase(int attackerId, int gameBaseId);
-        Base CreateBase(int x, int y, int maxUnits);
-        void CreateNeutral(NeutralObjects neutral);
+        void AttackBase(int attackerId, int baseId);
+        void CreateNeutral(NeutralType type, int x, int y, int resources = 0);
         void HealUnit(int unitId, int amount);
         void BuildBuilding(string type);
+        void Research();
+        void ProduceUnit(int unitId);
+        void GetStats();
     }
 }

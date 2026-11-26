@@ -6,17 +6,17 @@ namespace MMO_RPG
     internal class FactoryCreator
     {
 
-        private readonly Dictionary<string, IUnitFactory> factories = new
+        private readonly Dictionary<UnitType, IUnitFactory> factories = new
         {
-            "Knight": new KnightFactory(),
-            "Tank": new TankFactory(),
-            "PhantomAssasin": new PhantomAssasinFactory(),
-            "BountyHunter": new BountyHunter(),
-            "Healer": new HealerFactory(),
-            "Sorcerer": new SorcererFactory()
+            UnitType.Knight: new KnightFactory(),
+            UnitType.Tank: new TankFactory(),
+            UnitType.PhantomAssasin: new PhantomAssasinFactory(),
+            UnitType.BountyHunter: new BountyHunter(),
+            UnitType.Healer: new HealerFactory(),
+            UnitType.Sorcerer: new SorcererFactory()
         }
 
-        public static IUnitFactory GetFactory(string type)
+        public static IUnitFactory GetFactory(UnitType type)
         {
             if (!factories.ContainsKey(type))
             {
