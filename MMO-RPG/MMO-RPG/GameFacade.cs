@@ -34,17 +34,37 @@ namespace MMO_RPG
 
         public void AttackBase(int attackerId, int baseId)
         {
-            mediator.AttackBase(attackerId, baseId)
+            mediator.AttackBase(attackerId, baseId);
         }
 
         public void CreateNeutral(NeutralType type, int x, int y, int resources = 0)
         {
-            mediator.CreateNeutral(type, int x, int y, resources);
+            mediator.CreateNeutral(type, x, y, resources);
         }
         
         public void HealUnit(int unitId, int amount)
         {
             mediator.HealUnit(unitId, amount);
+        }
+
+        public void BuildBuilding(BuildingType type, int x, int y, int maxUnits = 0)
+        {
+            mediator.BuildBuilding(x, y, type, maxUnits);
+        }
+
+        public void Research()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ProduceUnit(int unitId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void GetStats()
+        {
+            throw new NotImplementedException();
         }
     }
 }

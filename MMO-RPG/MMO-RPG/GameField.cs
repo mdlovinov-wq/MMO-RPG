@@ -11,8 +11,10 @@ namespace MMO_RPG
         private int height;
         private int maxUnits;
         private int maxBases;
+        private int maxBuildings;
         private List<Unit> units;
         private List<Base> bases;
+        private List<Building> buildings;
         private List<NeutralObjects> objects;
         public TerrainMap TerrainMap
         {
@@ -34,7 +36,7 @@ namespace MMO_RPG
             }
         }
 
-        public GameField(int width, int height, int maxUnits, int maxBases)
+        public GameField(int width, int height, int maxUnits, int maxBases, int maxBuildings)
         {
             if (width <= 0 || height <= 0)
             {
@@ -52,17 +54,19 @@ namespace MMO_RPG
             this.height = height;
             this.maxUnits = maxUnits;
             this.maxBases = maxBases;
+            this.maxBuildings = maxBuildings;
 
             Width = width;
             Height = height;
 
             units = new List<Unit>();
             bases = new List<Base>();
+            buildings = new List<Building>();
             objects = new List<NeutralObjects>();
             TerrainMap = new TerrainMap(width, height);
         }
 
-        public GameField(GameField other) : this(other.width, other.height, other.maxUnits, other.maxBases)
+        public GameField(GameField other) : this(other.width, other.height, other.maxUnits, other.maxBases, other.maxBuildings)
         {
             TerrainMap = new TerrainMap(other.TerrainMap);
             Dictionary<Base, Base> baseCopies = new Dictionary<Base, Base>();
@@ -184,6 +188,38 @@ namespace MMO_RPG
             }
         }
 
+        public void AddBuilding(Building building, int x, int y)
+        {
+
+            if (building == null)
+            {
+                throw new ArgumentException(nameof(building));
+            }
+
+            if (x < 0 || x >= width || y < 0 || y >= height)
+            {
+                throw new ArgumentException("Coordinates must be between width and height");
+            }
+
+            if (buildings.Any(b => ReferenceEquals(b, building)))
+            {
+                throw new InvalidOperationException("Building already exists on this field");
+            }
+            if (GetUnit(x, y) == null && GetBase(x, y) == null && GetBuilding(x, y) == null)
+            {
+                if (buildings.Count >= maxBuildings)
+                {
+                    throw new InvalidOperationException("Maximum number of bases reached");
+                }
+                building.SetId(bases.Count);
+                buildings.Add(building);
+            }
+            else
+            {
+                throw new InvalidOperationException("Cell is already occupied");
+            }
+        }
+
         public void AddNeutralObject(NeutralObjects neutralObject, int x, int y)
         {
             if (neutralObject == null)
@@ -287,7 +323,8 @@ namespace MMO_RPG
                 other.width,
                 other.height,
                 other.maxUnits,
-                other.maxBases
+                other.maxBases,
+                other.maxBuildings
             );
 
             newField.units = other.units;
@@ -351,6 +388,28 @@ namespace MMO_RPG
             }
 
             return bases[index];
+        }
+
+        public Building GetBuilding(int x, int y)
+        {
+            foreach (Building building in buildings)
+            {
+                if (building.X == x && building.Y == y)
+                {
+                    return building;
+                }
+            }
+            return null;
+        }
+
+        public Building GetBuilding(int index)
+        {
+            if (index < 0 || index >= buildings.Count)
+            {
+                throw new ArgumentOutOfRangeException("Index out of range");
+            }
+
+            return buildings[index];
         }
 
         public NeutralObjects GetNeutral(int x, int y)
@@ -460,7 +519,7 @@ namespace MMO_RPG
             {
                 return false;
             }
-            if (GetBase(x, y) != null || GetUnit(x, y) != null)
+            if (GetBase(x, y) != null || GetUnit(x, y) != null || GetBuilding(x, y) != null)
             {
                 return false;
             }

@@ -11,7 +11,7 @@ namespace MMO_RPG
         void AttackBase(int attackerId, int baseId);
         void CreateNeutral(NeutralType type, int x, int y, int resources = 0);
         void HealUnit(int unitId, int amount);
-        void BuildBuilding(string type);
+        void BuildBuilding(BuildingType type, int x, int y, int maxUnits = 0);
         void Research();
         void ProduceUnit(int unitId);
         void GetStats();

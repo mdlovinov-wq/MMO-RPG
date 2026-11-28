@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MMO_RPG
 {
-    internal class Base : IObserver
+    internal class Base : Building, IObserver
     {
 
         private readonly List<Unit> units = new List<Unit>();
@@ -23,10 +23,7 @@ namespace MMO_RPG
 
         public int Resources { get; private set; }
 
-        public int X { get; private set; }
-        public int Y { get; private set; }
-        public int ID { get; private set; }
-        public Base(int x, int y, int maxUnits, Health initHealth, DamageResist defenseLevel, int resources)
+        public Base(int x, int y, int maxUnits, Health initHealth, DamageResist defenseLevel, int resources) : base(x, y)
         {
             if (x < 0 || y < 0)
                 throw new ArgumentOutOfRangeException(nameof(x), "Coordinates cannot be negative");
@@ -44,8 +41,6 @@ namespace MMO_RPG
             {
                 throw new ArgumentNullException(nameof(defenseLevel));
             }
-            X = x;
-            Y = y;
             MaxUnits = maxUnits;
             Resources = resources;
 
@@ -53,15 +48,13 @@ namespace MMO_RPG
             DefenseLevel = new DamageResist(defenseLevel);
         }
 
-        public Base(Base other)
+        public Base(Base other) : base(other.X, other.Y)
         {
 
             if (other == null)
             {
                 throw new ArgumentNullException(nameof(other));
             }
-            X = other.X;
-            Y = other.Y;
             MaxUnits = other.MaxUnits;
             Resources = other.Resources;
             Health = new Health(other.Health);
@@ -168,9 +161,9 @@ namespace MMO_RPG
             return units.Contains(unit);
         }
 
-        public void SetId(int id)
+        public override BuildingType GetBuildingType()
         {
-            ID = id;
+            return BuildingType.Base;
         }
     }
 }

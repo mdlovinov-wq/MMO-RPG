@@ -19,8 +19,8 @@ namespace MMO_RPG
 
         public Unit CreateUnit(UnitType type, int baseId, int x, int y)
         {
-            Base gameBase = bases[baseId];
-            IUnitFactory factory = FactoryCreator.GetFactory(type);
+            Base gameBase = gameField.BaseById(baseId);
+            IUnitFactory factory = UnitFactoryCreator.GetFactory(type);
             if (gameBase == null)
             {
                 throw new ArgumentNullException(nameof(gameBase));
@@ -47,16 +47,25 @@ namespace MMO_RPG
             return unit;
         }
 
-        public Base CreateBase(int x, int y, int maxUnits)
+        public Building BuildBuilding(int x, int y, BuildingType type, int maxUnits)
         {
             if (!gameField.IsCellValid(x, y))
             {
                 throw new InvalidOperationException("You can't create base here");
             }
+            IBuildingFactory factory = BuildingFactoryCreator.GetFactory(type, maxUnits);
+            Building building = factory.CreateBuilding(x, y);
 
-            Base gameBase = new Base(x, y, maxUnits, new Health(100), new DamageResist(0), 10);
-            gameField.AddBase(gameBase, x, y);
-            return gameBase;
+            if (building is Base gameBase)
+            {
+                gameField.AddBase(gameBase, x, y);
+            }
+            else
+            {
+                gameField.AddBuilding(building, x, y);
+            }
+
+            return building;
         }
 
         public void MoveUnit(int unitId, Direction direction)
@@ -111,8 +120,8 @@ namespace MMO_RPG
 
         public void AttackUnit(int attackerId, int targetId)
         {
-            unitAttack = gameField.UnitById(attackerId);
-            unitDefense = gameField.UnitById(targetId);
+            Unit unitAttack = gameField.UnitById(attackerId);
+            Unit unitDefense = gameField.UnitById(targetId);
             if (unitAttack == null)
             {
                 throw new ArgumentNullException(nameof(unitAttack));
