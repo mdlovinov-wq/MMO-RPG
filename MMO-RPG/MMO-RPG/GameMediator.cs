@@ -250,5 +250,66 @@ namespace MMO_RPG
 
             unit.Health.Increase(amount);
         }
+
+        public void Research(int baseId, ResearchType type)
+        {
+            Base gameBase = gameField.BaseById(baseId);
+
+            gameBase.Research(type);
+        }
+
+        public string GetStats(string objectType, int id)
+        {
+            if (objectType == null)
+            {
+                throw new ArgumentNullException(nameof(objectType));
+            }
+
+            switch (objectType.ToLowerInvariant())
+            {
+                case "unit":
+                    {
+                        Unit unit = gameField.UnitById(id);
+
+                        return
+                            $"===== UNIT {unit.ID} =====\n" +
+                            $"Type: {unit.GetUnitType()}\n" +
+                            $"Position: ({unit.X}, {unit.Y})\n" +
+                            $"Health: {unit.Health.Current}/{unit.Health.Max}\n" +
+                            $"Armor: {unit.Armor.Current}\n" +
+                            $"Attack: {unit.Attack.Damage}\n" +
+                            $"Attack range: {unit.AttackRange.Current}\n" +
+                            $"Attack speed: {unit.AttackSpeed.Current}\n" +
+                            $"Damage resistance: {unit.DamageResist.Current}\n" +
+                            $"Move speed: {unit.MoveSpeed.Current}";
+                    }
+
+                case "base":
+                    {
+                        Base gameBase = gameField.BaseById(id);
+
+                        return
+                            $"===== BASE {gameBase.ID} =====\n" +
+                            $"Position: ({gameBase.X}, {gameBase.Y})\n" +
+                            $"Health: {gameBase.Health.Current}/{gameBase.Health.Max}\n" +
+                            $"Defense: {gameBase.DefenseLevel.Current}\n" +
+                            $"Resources: {gameBase.Resources}\n" +
+                            $"Max units: {gameBase.MaxUnits}";
+                    }
+
+                case "building":
+                    {
+                        Building building = gameField.BuildingById(id);
+
+                        return
+                            $"===== BUILDING {building.ID} =====\n" +
+                            $"Type: {building.GetBuildingType()}\n" +
+                            $"Position: ({building.X}, {building.Y})";
+                    }
+
+                default:
+                    throw new ArgumentException($"Unknown object type: {objectType}");
+            }
+        }
     }
 }

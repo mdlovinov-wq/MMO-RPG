@@ -52,19 +52,14 @@ namespace MMO_RPG
             mediator.BuildBuilding(x, y, type, maxUnits);
         }
 
-        public void Research()
+        public void Research(int baseId, ResearchType type)
         {
-            throw new NotImplementedException();
+            mediator.Research(baseId, type);
         }
 
-        public void ProduceUnit(int unitId)
+        public string GetStats(string objectType, int id)
         {
-            throw new NotImplementedException();
-        }
-
-        public void GetStats()
-        {
-            throw new NotImplementedException();
+            return mediator.GetStats(objectType, id);
         }
     }
 }

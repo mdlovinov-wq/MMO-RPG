@@ -625,5 +625,18 @@ namespace MMO_RPG
                 }
             }
         }
+
+        public Building BuildingById(int buildingId)
+        {
+            foreach (Building building in buildings)
+            {
+                if (building.ID == buildingId)
+                {
+                    return building;
+                }
+                    
+            }
+            throw new ArgumentException($"Building with ID {buildingId} does not exist");
+        }
     }
 }

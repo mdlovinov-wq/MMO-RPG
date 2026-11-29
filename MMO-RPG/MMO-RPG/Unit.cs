@@ -196,5 +196,14 @@ namespace MMO_RPG
         {
             ID = id;
         }
+
+        internal void IncreaseArmor(int amount)
+        {
+            if (amount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(amount));
+            }
+            Armor = new Armor(Armor.Current + amount);
+        }
     }
 }

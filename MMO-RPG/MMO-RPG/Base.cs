@@ -23,6 +23,10 @@ namespace MMO_RPG
 
         public int Resources { get; private set; }
 
+        public bool HasEfficientProduction { get; private set; }
+
+        public bool HasImprovedArmor { get; private set; }
+
         public Base(int x, int y, int maxUnits, Health initHealth, DamageResist defenseLevel, int resources) : base(x, y)
         {
             if (x < 0 || y < 0)
@@ -59,28 +63,43 @@ namespace MMO_RPG
             Resources = other.Resources;
             Health = new Health(other.Health);
             DefenseLevel = new DamageResist(other.DefenseLevel);
+            HasEfficientProduction = other.HasEfficientProduction;
+            HasImprovedArmor = other.HasImprovedArmor;
         }
 
         public Unit CreateUnit(IUnitFactory factory, int x, int y)
         {
-            if (Resources < 3)
+            if (factory == null)
+            { 
+                throw new ArgumentNullException(nameof(factory)); 
+            }
+
+            int cost = HasEfficientProduction ? 2 : 3;
+
+            if (Resources < cost)
             {
                 throw new InvalidOperationException("Not enough resources for creating");
             }
-            if (factory == null)
+                
+
+            if (units.Count >= MaxUnits)
             {
-                throw new ArgumentNullException(nameof(factory));
+                throw new InvalidOperationException("Limit of units has been reached");
+            }
+                
+
+            Unit unit = factory.CreateUnit(x, y);
+            if (HasImprovedArmor)
+            {
+                unit.IncreaseArmor(2);
             }
 
-            if (units.Count == MaxUnits)
-            {
-                throw new InvalidOperationException("Limit of untis has been reached");
-            }
-            Unit unit = factory.CreateUnit(x, y);
             units.Add(unit);
             unit.Subscribe(this);
             unit.Notify(new UnitEvent(unit, UnitEventType.Created));
-            Resources -= 3;
+
+            Resources -= cost;
+
             return unit;
         }
 
@@ -138,6 +157,48 @@ namespace MMO_RPG
             foreach (Unit unit in units)
             {
                 unit.Unsubscribe(this);
+            }
+        }
+
+        public void Research(ResearchType type)
+        {
+            const int researchCost = 5;
+
+            switch (type)
+            {
+                case ResearchType.EfficientProduction:
+                    if (HasEfficientProduction)
+                    {
+                        throw new InvalidOperationException("Efficient production already researched");
+                    }
+                    break;
+
+                case ResearchType.ImprovedArmor:
+                    if (HasImprovedArmor)
+                    {
+                        throw new InvalidOperationException("Improved armor already researched");
+                    }
+                    break;
+
+                default:
+                    throw new ArgumentException("Unknown research type");
+            }
+
+            if (Resources < researchCost)
+            {
+                throw new InvalidOperationException("Not enough resources for research");
+            }
+            Resources -= researchCost;
+
+            switch (type)
+            {
+                case ResearchType.EfficientProduction:
+                    HasEfficientProduction = true;
+                    break;
+
+                case ResearchType.ImprovedArmor:
+                    HasImprovedArmor = true;
+                    break;
             }
         }
 
