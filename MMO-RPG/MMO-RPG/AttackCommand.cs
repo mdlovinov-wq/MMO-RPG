@@ -22,7 +22,7 @@ namespace MMO_RPG
             this.type = type;
         }
 
-        public string Execute(string input)
+        public string Execute()
         {
             if (type == TargetType.Unit)
             {
@@ -35,6 +35,5 @@ namespace MMO_RPG
                 return $"Unit {attackerId} damaged base {targetId}";
             }
         }
-
     }
 }
