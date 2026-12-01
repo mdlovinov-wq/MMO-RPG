@@ -23,7 +23,7 @@ namespace MMO_RPG
             if (parts.Length == 0 ||
                 !parts[0].Equals("research", StringComparison.OrdinalIgnoreCase))
             {
-                PassToNext(input);
+                return PassToNext(input);
             }
 
             if (parts.Length != 3)

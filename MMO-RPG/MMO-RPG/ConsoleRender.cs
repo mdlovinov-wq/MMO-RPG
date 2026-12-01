@@ -7,6 +7,8 @@ namespace MMO_RPG
 
         public void Render(GameField gameField, int width, int height)
         {
+            Console.SetCursorPosition(0, 0);
+
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.InputEncoding = System.Text.Encoding.UTF8;
             
@@ -48,9 +50,28 @@ namespace MMO_RPG
                                 break;
                         }
                     }
+
                     else if (gameField.GetBase(x, y) != null)
                     {
-                        Console.Write(" B");
+                        Console.Write("🏢");
+                    }
+                    else if (gameField.GetBuilding(x, y) != null)
+                    {
+                        BuildingType type = gameField.GetBuilding(x, y).GetBuildingType();
+                        switch(type)
+                        {
+
+                            case BuildingType.Tavern:
+                                Console.Write(" 🛖");
+                                break;
+                            case BuildingType.Fortress:
+                                Console.Write(" F");
+                                break;
+                            case BuildingType.Wall:
+                                Console.Write(" W");
+                                break;
+
+                        }
                     }
                     else if (gameField.GetNeutral(x, y) != null)
                     {
@@ -102,5 +123,35 @@ namespace MMO_RPG
             Console.WriteLine();
         }
 
+        public void RenderGame(GameField gameField, int width, int height, string message)
+        {
+            if (Console.WindowHeight < height + 5)
+                throw new InvalidOperationException(
+                    "Console window is too small.");
+
+            Console.SetCursorPosition(0, 0);
+
+            Render(gameField, width, height);
+
+            int messageRow = height + 2;
+            int inputRow = height + 3;
+
+            ClearLine(messageRow);
+            Console.Write(message ?? "");
+
+            ClearLine(inputRow);
+            Console.Write("Command: ");
+        }
+
+        private void ClearLine(int row)
+        {
+            Console.SetCursorPosition(0, row);
+            Console.Write(new string(' ', Console.WindowWidth - 1));
+
+            Console.SetCursorPosition(0, row);
+        }
+
     }
+
+
 }

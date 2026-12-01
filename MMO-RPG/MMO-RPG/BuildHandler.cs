@@ -26,7 +26,7 @@ namespace MMO_RPG
                 return PassToNext(input);
             }
 
-            if (parts.Length != 4 || parts.Length != 5 ||
+            if ((parts.Length != 4 && parts.Length != 5) ||
                 !parts[2].Equals("at", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ArgumentException("Usage: build <building type> at <x>,<y> <max units (optionnaly)>");

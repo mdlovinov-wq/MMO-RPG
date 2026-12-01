@@ -20,9 +20,9 @@ namespace MMO_RPG
             string[] parts = input.Split(new[] { ' ', '\t' }, 
                 StringSplitOptions.RemoveEmptyEntries);
 
-            if (parts.Length == 0 || 
-                !(parts[0].Equals("create", StringComparison.OrdinalIgnoreCase) &&
-                parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase)))
+            if (parts.Length < 2 ||
+                !parts[0].Equals("create", StringComparison.OrdinalIgnoreCase) ||
+                !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase))
             {
                 return PassToNext(input);
             }
@@ -37,7 +37,7 @@ namespace MMO_RPG
             if (!Enum.TryParse(parts[2], true, out UnitType type) ||
                 !Enum.IsDefined(typeof(UnitType), type))
             {
-                throw new ArgumentException($"Unknown unit type {type}");
+                throw new ArgumentException($"Unknown unit type {parts[2]}");
             }
 
             if (!int.TryParse(parts[4], out int baseId) || baseId < 0)

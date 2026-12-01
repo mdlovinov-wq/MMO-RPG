@@ -27,7 +27,7 @@ namespace MMO_RPG
                 return PassToNext(input);
             }
 
-            if (parts.Length != 5 || parts.Length != 6 || !parts[3].Equals("at", StringComparison.OrdinalIgnoreCase))
+            if ((parts.Length != 5 && parts.Length != 6) || !parts[3].Equals("at", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ArgumentException("Usage: create neutral <neutral object type> at <x>,<y> <resources (optionally)>");
             }
@@ -38,7 +38,7 @@ namespace MMO_RPG
                 throw new ArgumentException($"Unknown neutral object type: {type}");
             }
 
-            string[] coordinates = parts[5].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] coordinates = parts[4].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
 
             if (coordinates.Length != 2)
             {

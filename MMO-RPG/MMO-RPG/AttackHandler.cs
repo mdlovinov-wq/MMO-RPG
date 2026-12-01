@@ -29,8 +29,8 @@ namespace MMO_RPG
 
             if (parts.Length != 6 || !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase) ||
                 !parts[3].Equals("target", StringComparison.OrdinalIgnoreCase) ||
-                !parts[4].Equals("unit", StringComparison.OrdinalIgnoreCase) ||
-                !parts[4].Equals("base", StringComparison.OrdinalIgnoreCase))
+                !(parts[4].Equals("unit", StringComparison.OrdinalIgnoreCase) &&
+                parts[4].Equals("base", StringComparison.OrdinalIgnoreCase)))
             {
                 throw new ArgumentNullException("Usage: attack unit <attacker id> target <unit/base> <target id>");
             }

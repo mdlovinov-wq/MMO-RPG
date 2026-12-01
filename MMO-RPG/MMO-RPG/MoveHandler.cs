@@ -25,7 +25,7 @@ namespace MMO_RPG
                 return PassToNext(input);
             }
 
-            if (parts.Length != 4 || parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase))
+            if (parts.Length != 4 || !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ArgumentException("Usage: move unit <id> <left|right|up|down>");
             }

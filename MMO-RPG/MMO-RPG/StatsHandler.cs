@@ -10,7 +10,7 @@ namespace MMO_RPG
 
         public StatsHandler(IGameFacade facade)
         {
-            if (facade != null)
+            if (facade == null)
             {
                 throw new ArgumentNullException(nameof(facade));
             }

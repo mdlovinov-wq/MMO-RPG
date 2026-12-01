@@ -15,10 +15,6 @@ namespace MMO_RPG
             {
                 throw new ArgumentNullException(nameof(facade));
             }
-            if (type == null)
-            {
-                throw new ArgumentNullException(nameof(type));
-            }
             this.facade = facade;
             this.type = type;
             this.baseId = baseId;
