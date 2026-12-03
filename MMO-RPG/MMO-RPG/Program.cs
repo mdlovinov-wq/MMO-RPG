@@ -6,36 +6,29 @@ namespace MMO_RPG
     {
         public static void Main()
         {
-            GameField field = new GameField(10, 10, 50, 10, 10);
+            GameField field = new GameField(10, 10, 50, 10, 15);
             IGameFacade facade = new GameFacade(field);
             ConsoleRender renderer = new ConsoleRender();
-
-            Handler handler = new CreateUnitHandler(facade);
-
-            handler
-                .SetNext(new MoveHandler(facade))
-                .SetNext(new AttackHandler(facade))
-                .SetNext(new BuildHandler(facade))
-                .SetNext(new NeutralHandler(facade))
-                .SetNext(new HealHandler(facade))
-                .SetNext(new ResearchHandler(facade))
-                .SetNext(new StatsHandler(facade));
 
             string message = "";
 
             while (true)
             {
-                renderer.RenderGame(field, field.Width, field.Height, message);
+                renderer.RenderGame(
+                    field,
+                    field.Width,
+                    field.Height,
+                    message);
 
                 string input = Console.ReadLine();
 
-                if (input == null || input.Equals("exit", StringComparison.OrdinalIgnoreCase))
+                if (input == null ||
+                    input.Equals("exit", StringComparison.OrdinalIgnoreCase))
                     break;
 
                 try
                 {
-                    ICommand command = handler.Handle(input);
-                    message = command.Execute();
+                    message = facade.ProcessInput(input);
                 }
                 catch (Exception ex)
                 {

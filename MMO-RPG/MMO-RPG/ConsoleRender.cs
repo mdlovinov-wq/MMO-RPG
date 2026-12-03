@@ -62,7 +62,7 @@ namespace MMO_RPG
                         {
 
                             case BuildingType.Tavern:
-                                Console.Write(" 🛖");
+                                Console.Write("🛖");
                                 break;
                             case BuildingType.Fortress:
                                 Console.Write(" F");
@@ -126,18 +126,35 @@ namespace MMO_RPG
         public void RenderGame(GameField gameField, int width, int height, string message)
         {
             if (Console.WindowHeight < height + 5)
-                throw new InvalidOperationException(
-                    "Console window is too small.");
+            {
+                throw new InvalidOperationException("Console window is too small.");
+            }
+                
 
             Console.SetCursorPosition(0, 0);
 
             Render(gameField, width, height);
 
             int messageRow = height + 2;
-            int inputRow = height + 3;
+            int messageHeight = 8;
+            int inputRow = messageRow + messageHeight;
 
-            ClearLine(messageRow);
-            Console.Write(message ?? "");
+            string[] lines = (message ?? "").Split('\n');
+
+            for (int i = 0; i < messageHeight; i++)
+            {
+                ClearLine(messageRow + i);
+
+                if (i < lines.Length)
+                {
+                    string line = lines[i].TrimEnd('\r');
+
+                    if (line.Length >= Console.WindowWidth)
+                        line = line.Substring(0, Console.WindowWidth - 1);
+
+                    Console.Write(line);
+                }
+            }
 
             ClearLine(inputRow);
             Console.Write("Command: ");

@@ -20,9 +20,18 @@ namespace MMO_RPG
             string[] parts = input.Split(new[] { ' ', '\t' }, 
                 StringSplitOptions.RemoveEmptyEntries);
 
-            if (parts.Length < 2 ||
-                !parts[0].Equals("create", StringComparison.OrdinalIgnoreCase) ||
-                !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase))
+            if (parts.Length == 0 ||
+                !parts[0].Equals("create", StringComparison.OrdinalIgnoreCase))
+            {
+                return PassToNext(input);
+            }
+
+            if (parts.Length < 2)
+            {
+                throw new ArgumentException("Usage: create unit <type> on base <id> at <x>,<y>");
+            }
+
+            if (!parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase))
             {
                 return PassToNext(input);
             }

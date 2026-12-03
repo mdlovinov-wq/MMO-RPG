@@ -6,6 +6,7 @@ namespace MMO_RPG
     {
 
         private readonly GameMediator mediator;
+        private readonly Handler handler;
 
         public GameFacade(GameField field)
         {
@@ -15,6 +16,14 @@ namespace MMO_RPG
             }
 
             mediator = new GameMediator(field);
+            handler = new CreateUnitHandler(this);
+            handler.SetNext(new MoveHandler(this))
+                   .SetNext(new AttackHandler(this))
+                   .SetNext(new BuildHandler(this))
+                   .SetNext(new NeutralHandler(this))
+                   .SetNext(new HealHandler(this))
+                   .SetNext(new ResearchHandler(this))
+                   .SetNext(new StatsHandler(this));
         }
 
         public Unit CreateUnit(UnitType type, int baseId, int x, int y)
@@ -60,6 +69,17 @@ namespace MMO_RPG
         public string GetStats(string objectType, int id)
         {
             return mediator.GetStats(objectType, id);
+        }
+
+        public string ProcessInput(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                throw new ArgumentException("Command cannot be empty");
+            }
+
+            ICommand command = handler.Handle(input);
+            return command.Execute();
         }
     }
 }
