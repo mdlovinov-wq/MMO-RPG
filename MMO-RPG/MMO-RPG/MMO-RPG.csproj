@@ -80,7 +80,6 @@
     <Compile Include="Forest.cs" />
     <Compile Include="Fortress.cs" />
     <Compile Include="FortressFactory.cs" />
-	<Compile Include="GameMediator.cs" />
     <Compile Include="GameFacade.cs" />
     <Compile Include="GameField.cs" />
     <Compile Include="GameMediator.cs" />

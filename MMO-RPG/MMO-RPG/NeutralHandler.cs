@@ -20,9 +20,9 @@ namespace MMO_RPG
         {
             string[] parts = input.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 
-            if (parts.Length == 0 ||
-                !(parts[0].Equals("create", StringComparison.OrdinalIgnoreCase) &&
-                parts[1].Equals("neutral", StringComparison.OrdinalIgnoreCase)))
+            if (parts.Length < 2 ||
+                !parts[0].Equals("create", StringComparison.OrdinalIgnoreCase) ||
+                !parts[1].Equals("neutral", StringComparison.OrdinalIgnoreCase))
             {
                 return PassToNext(input);
             }

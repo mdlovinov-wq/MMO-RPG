@@ -27,12 +27,14 @@ namespace MMO_RPG
                 return PassToNext(input);
             }
 
-            if (parts.Length != 6 || !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase) ||
-                !parts[3].Equals("target", StringComparison.OrdinalIgnoreCase) ||
-                !(parts[4].Equals("unit", StringComparison.OrdinalIgnoreCase) &&
-                parts[4].Equals("base", StringComparison.OrdinalIgnoreCase)))
+            if (parts.Length != 6 ||
+    !parts[1].Equals("unit", StringComparison.OrdinalIgnoreCase) ||
+    !parts[3].Equals("target", StringComparison.OrdinalIgnoreCase) ||
+    (!parts[4].Equals("unit", StringComparison.OrdinalIgnoreCase) &&
+     !parts[4].Equals("base", StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ArgumentNullException("Usage: attack unit <attacker id> target <unit/base> <target id>");
+                throw new ArgumentException(
+                    "Usage: attack unit <attacker id> target <unit/base> <target id>");
             }
 
             if (!int.TryParse(parts[2], out int attackerId) || attackerId < 0)
