@@ -123,42 +123,58 @@ namespace MMO_RPG
             Console.WriteLine();
         }
 
+
         public void RenderGame(GameField gameField, int width, int height, string message)
         {
-            if (Console.WindowHeight < height + 5)
+            int messageRow = height + 3;
+            int inputRow = Console.WindowHeight - 2;
+            int messageHeight = inputRow - messageRow - 1;
+
+            if (messageHeight < 1)
             {
                 throw new InvalidOperationException("Console window is too small.");
             }
-                
-
-            Console.SetCursorPosition(0, 0);
 
             Render(gameField, width, height);
 
-            int messageRow = height + 2;
-            int messageHeight = 8;
-            int inputRow = messageRow + messageHeight;
-
             string[] lines = (message ?? "").Split('\n');
 
-            for (int i = 0; i < messageHeight; i++)
-            {
-                ClearLine(messageRow + i);
+            int index = 0;
 
-                if (i < lines.Length)
+            do
+            {
+                for (int i = 0; i < messageHeight; i++)
                 {
-                    string line = lines[i].TrimEnd('\r');
+                    ClearLine(messageRow + i);
+                }
+                for (int i = 0; i < messageHeight && index < lines.Length; i++)
+                {
+                    Console.SetCursorPosition(0, messageRow + i);
+
+                    string line = lines[index++].TrimEnd('\r');
 
                     if (line.Length >= Console.WindowWidth)
+                    {
                         line = line.Substring(0, Console.WindowWidth - 1);
+                    }
 
                     Console.Write(line);
                 }
-            }
+
+                ClearLine(inputRow);
+
+                if (index < lines.Length)
+                {
+                    Console.Write("Press any key for more...");
+                    Console.ReadKey(true);
+                }
+
+            } while (index < lines.Length);
 
             ClearLine(inputRow);
             Console.Write("Command: ");
         }
+
 
         private void ClearLine(int row)
         {

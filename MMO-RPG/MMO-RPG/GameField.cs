@@ -119,6 +119,7 @@ namespace MMO_RPG
             {
                 Unit newUnit = oldUnit.Clone();
                 AddUnit(newUnit, newUnit.X, newUnit.Y);
+                newUnit.SetID(oldUnit.ID);
                 foreach (Base oldBase in other.bases)
                 {
                     if (oldBase.IsUnitInBase(oldUnit))
@@ -345,6 +346,7 @@ namespace MMO_RPG
             units.Clear();
             bases.Clear();
             objects.Clear();
+            buildings.Clear();
         }
 
         public GameField CloneField()
@@ -370,21 +372,23 @@ namespace MMO_RPG
 
             newField.units = other.units;
             newField.bases = other.bases;
+            newField.buildings = other.buildings;
             newField.objects = other.objects;
             newField.TerrainMap = other.TerrainMap;
 
-            other.units = new List<Unit>();
-            other.bases = new List<Base>();
-            other.objects = new List<NeutralObjects>();
-            other.TerrainMap = new TerrainMap(other.width, other.height);
-            other.buildings = new List<Building>();
-            other.nextBaseId = 0;
-            other.nextBuildingId = 0;
             newField.nextUnitId = other.nextUnitId;
-            newField.buildings = other.buildings;
-
             newField.nextBaseId = other.nextBaseId;
             newField.nextBuildingId = other.nextBuildingId;
+
+            other.units = new List<Unit>();
+            other.bases = new List<Base>();
+            other.buildings = new List<Building>();
+            other.objects = new List<NeutralObjects>();
+            other.TerrainMap = new TerrainMap(other.width, other.height);
+
+            other.nextUnitId = 0;
+            other.nextBaseId = 0;
+            other.nextBuildingId = 0;
 
             foreach (Unit unit in newField.units)
             {
