@@ -146,8 +146,8 @@ namespace MMO_RPG
                     break;
 
                 case UnitEventType.Resources:
-                    Resources = unitEvent.Unit.TakeResources();
-                    Console.WriteLine("[Observer] Unit opened chest");
+                    Resources += unitEvent.Unit.TakeResources();
+                    Console.WriteLine("[Observer] Resources delivered to base");
                     break;
             }
         }

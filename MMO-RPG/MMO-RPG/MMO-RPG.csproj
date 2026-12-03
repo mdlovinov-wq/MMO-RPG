@@ -60,6 +60,8 @@
     <Compile Include="CreateUnitHandler.cs" />
     <Compile Include="DamageBoost.cs" />
     <Compile Include="DamageResist.cs" />
+    <Compile Include="DepositCommand.cs" />
+    <Compile Include="DepositHandler.cs" />
     <Compile Include="Direction.cs" />
     <Compile Include="EnergySource.cs" />
     <Compile Include="Handler.cs" />

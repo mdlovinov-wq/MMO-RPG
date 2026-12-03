@@ -24,6 +24,12 @@ namespace MMO_RPG
                 return PassToNext(input);
             }
 
+            if (parts.Length == 2 &&
+                parts[1].Equals("field", StringComparison.OrdinalIgnoreCase))
+            {
+                return new StatsCommand(facade, "field", 0);
+            }
+
             if (parts.Length != 3)
             {
                 throw new ArgumentException("Usage: stats <unit|base|building> <id>");

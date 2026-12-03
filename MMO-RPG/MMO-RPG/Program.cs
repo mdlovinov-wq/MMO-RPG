@@ -105,6 +105,7 @@ namespace MMO_RPG
             Check(field.UnitsCount() == 2, "Созданы два юнита");
             Check(field.BaseById(0).Resources == 4,
                 "За двух юнитов списано 6 ресурсов");
+            RunCommand(facade, "stats field");
         }
 
         static void Demo2()
@@ -159,30 +160,47 @@ namespace MMO_RPG
             RunCommand(facade, "stats base 0");
         }
 
+
         static void Demo4()
         {
             GameField field = NewField();
             IGameFacade facade = new GameFacade(field);
 
-            RunCommand(facade, "build Base at 0,0 5");
+            RunCommand(facade, "build Base at 0,1 5");
             RunCommand(facade, "create unit Knight base 0 at 4,2");
             RunCommand(facade, "create neutral Chest at 2,2 10");
 
             Unit unit = field.UnitById(0);
+            Base gameBase = field.BaseById(0);
 
-            int resourcesBefore = unit.CollectResources;
+            int resourcesBefore = gameBase.Resources;
 
             RunCommand(facade, "move unit 0 left");
 
             Check(unit.X == 2 && unit.Y == 2,
                 "Юнит дошёл до сундука");
 
-            Check(unit.CollectResources == resourcesBefore + 10,
-                "Юнит получил 10 ресурсов");
+            Check(unit.CollectResources == 10,
+                "Юнит собрал 10 ресурсов");
 
             Check(field.GetNeutral(2, 2) == null,
-                "Сундук исчез после взаимодействия");
+                "Сундук исчез после сбора");
+            RunCommand(facade, "move unit 0 left");
+
+            Check(unit.X == 0 && unit.Y == 2,
+                "Юнит вернулся к базе");
+
+            RunCommand(facade, "deposit unit 0 to base 0");
+
+            Check(gameBase.Resources == resourcesBefore + 10,
+                "База получила 10 ресурсов");
+
+            Check(unit.CollectResources == 0,
+                "Юнит передал все ресурсы");
+
+            RunCommand(facade, "stats base 0");
         }
+
 
         static void Demo5()
         {
@@ -203,8 +221,7 @@ namespace MMO_RPG
             try
             {
                 facade.ProcessInput(input);
-                throw new Exception(
-                    "Команда ошибочна, но была принята: " + input);
+                throw new Exception("Команда ошибочна, но была принята: " + input);
             }
             catch (ArgumentException ex)
             {

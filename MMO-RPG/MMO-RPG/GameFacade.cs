@@ -23,6 +23,7 @@ namespace MMO_RPG
                    .SetNext(new NeutralHandler(this))
                    .SetNext(new HealHandler(this))
                    .SetNext(new ResearchHandler(this))
+                   .SetNext(new DepositHandler(this))
                    .SetNext(new StatsHandler(this));
         }
 
@@ -80,6 +81,11 @@ namespace MMO_RPG
 
             ICommand command = handler.Handle(input);
             return command.Execute();
+        }
+
+        public void DepositResources(int unitId, int baseId)
+        {
+            mediator.DepositResources(unitId, baseId);
         }
     }
 }

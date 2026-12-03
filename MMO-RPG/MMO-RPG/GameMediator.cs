@@ -305,9 +305,91 @@ namespace MMO_RPG
                             $"Position: ({building.X}, {building.Y})";
                     }
 
+                case "field":
+                    {
+                        System.Text.StringBuilder stats =
+                            new System.Text.StringBuilder();
+
+                        stats.AppendLine("===== FIELD STATS =====");
+                        stats.AppendLine($"Size: {gameField.Width}x{gameField.Height}");
+
+                        stats.AppendLine();
+                        stats.AppendLine($"UNITS ({gameField.UnitsCount()}):");
+
+                        foreach (Unit unit in gameField)
+                        {
+                            stats.AppendLine(
+                                $"  [{unit.ID}] {unit.GetUnitType()} " +
+                                $"at ({unit.X},{unit.Y}), " +
+                                $"HP: {unit.Health.Current}/{unit.Health.Max}");
+                        }
+
+                        stats.AppendLine();
+                        stats.AppendLine($"BASES ({gameField.BasesCount()}):");
+
+                        foreach (Base gameBase in gameField.GetBases())
+                        {
+                            stats.AppendLine(
+                                $"  [{gameBase.ID}] at ({gameBase.X},{gameBase.Y})");
+
+                            stats.AppendLine(
+                                $"      HP: {gameBase.Health.Current}/{gameBase.Health.Max}, " +
+                                $"Resources: {gameBase.Resources}, " +
+                                $"Max units: {gameBase.MaxUnits}");
+
+                            stats.AppendLine(
+                                $"      ImprovedArmor: {gameBase.HasImprovedArmor}, " +
+                                $"EfficientProduction: {gameBase.HasEfficientProduction}");
+                        }
+
+                        stats.AppendLine();
+                        stats.AppendLine("BUILDINGS:");
+
+                        int buildingCount = 0;
+
+                        foreach (Building building in gameField.GetBuildings())
+                        {
+                            buildingCount++;
+
+                            stats.AppendLine(
+                                $"  [{building.ID}] {building.GetBuildingType()} " +
+                                $"at ({building.X},{building.Y})");
+                        }
+
+                        stats.AppendLine($"Total buildings: {buildingCount}");
+
+                        return stats.ToString();
+                    }
+
                 default:
                     throw new ArgumentException($"Unknown object type: {objectType}");
             }
+        }
+
+        public void DepositResources(int unitId, int baseId)
+        {
+            Unit unit = gameField.UnitById(unitId);
+            Base gameBase = gameField.BaseById(baseId);
+
+            if (!gameBase.IsUnitInBase(unit))
+            {
+                throw new InvalidOperationException("Unit does not belong to this base");
+            }
+
+            int distance = Math.Abs(unit.X - gameBase.X)
+                         + Math.Abs(unit.Y - gameBase.Y);
+
+            if (distance > 1)
+            {
+                throw new InvalidOperationException("Unit must be next to the base");
+            }
+
+            if (unit.CollectResources <= 0)
+            {
+                throw new InvalidOperationException("Unit has no resources");
+            }
+
+            unit.Notify(new UnitEvent(unit, UnitEventType.Resources));
         }
     }
 }

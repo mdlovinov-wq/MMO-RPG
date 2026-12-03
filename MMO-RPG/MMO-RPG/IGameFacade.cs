@@ -15,5 +15,6 @@ namespace MMO_RPG
         void Research(int baseId, ResearchType type);
         string GetStats(string objectType, int id);
         string ProcessInput(string input);
+        void DepositResources(int unitId, int baseId);
     }
 }

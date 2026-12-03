@@ -16,6 +16,9 @@ namespace MMO_RPG
         private List<Base> bases;
         private List<Building> buildings;
         private List<NeutralObjects> objects;
+        private int nextUnitId = 0;
+        private int nextBaseId = 0;
+        private int nextBuildingId = 0;
         public TerrainMap TerrainMap
         {
             get; private set;
@@ -70,11 +73,13 @@ namespace MMO_RPG
         {
             TerrainMap = new TerrainMap(other.TerrainMap);
             Dictionary<Base, Base> baseCopies = new Dictionary<Base, Base>();
+            
 
             foreach (Base oldBase in other.bases)
             {
                 Base newBase = new Base(oldBase);
                 AddBase(newBase, newBase.X, newBase.Y);
+                newBase.SetId(oldBase.ID);
                 baseCopies.Add(oldBase, newBase);
             }
 
@@ -82,6 +87,32 @@ namespace MMO_RPG
             {
                 NeutralObjects newObject = oldObject.Clone();
                 AddNeutralObject(newObject, newObject.X, newObject.Y);
+            }
+
+            foreach (Building oldBuilding in other.buildings)
+            {
+                Building newBuilding;
+
+                switch (oldBuilding.GetBuildingType())
+                {
+                    case BuildingType.Wall:
+                        newBuilding = new Wall(oldBuilding.X, oldBuilding.Y);
+                        break;
+
+                    case BuildingType.Tavern:
+                        newBuilding = new Tavern(oldBuilding.X, oldBuilding.Y);
+                        break;
+
+                    case BuildingType.Fortress:
+                        newBuilding = new Fortress(oldBuilding.X, oldBuilding.Y);
+                        break;
+
+                    default:
+                        throw new InvalidOperationException("Unknown building type");
+                }
+
+                AddBuilding(newBuilding, newBuilding.X, newBuilding.Y);
+                newBuilding.SetId(oldBuilding.ID);
             }
 
             foreach (Unit oldUnit in other.units)
@@ -97,8 +128,9 @@ namespace MMO_RPG
                     }
                 }
             }
-
-            
+            nextUnitId = other.nextUnitId;
+            nextBaseId = other.nextBaseId;
+            nextBuildingId = other.nextBuildingId;
         }
 
         public void AddUnit(Unit unit, int x, int y)
@@ -132,7 +164,7 @@ namespace MMO_RPG
                     "Maximum number of units reached");
             }
 
-            unit.SetID(units.Count);
+            unit.SetID(nextUnitId++);
             unit.Move(x, y);
             units.Add(unit);
             unit.Subscribe(this);
@@ -140,20 +172,29 @@ namespace MMO_RPG
 
         public Unit UnitById(int unitId)
         {
-            if (unitId < 0 || unitId >= units.Count)
+            foreach (Unit unit in units)
             {
-                throw new ArgumentOutOfRangeException("Invalid unit ID");
+                if (unit.ID == unitId)
+                {
+                    return unit;
+                }
             }
-            return units[unitId];
+
+            throw new ArgumentException($"Unit with ID {unitId} does not exist");
         }
 
         public Base BaseById(int baseId)
         {
-            if (baseId < 0 || baseId >= bases.Count)
+            foreach (Base gameBase in bases)
             {
-                throw new ArgumentOutOfRangeException("Invalid base ID");
+                if (gameBase.ID == baseId)
+                {
+                    return gameBase;
+                }
             }
-            return bases[baseId];
+
+            throw new ArgumentException(
+                $"Base with ID {baseId} does not exist");
         }
 
         public void AddBase(Base gameBase, int x, int y)
@@ -179,7 +220,7 @@ namespace MMO_RPG
                 {
                     throw new InvalidOperationException("Maximum number of bases reached");
                 }
-                gameBase.SetId(bases.Count);
+                gameBase.SetId(nextBaseId++);
                 bases.Add(gameBase);
             }
             else
@@ -211,7 +252,7 @@ namespace MMO_RPG
                 {
                     throw new InvalidOperationException("Maximum number of bases reached");
                 }
-                building.SetId(bases.Count);
+                building.SetId(nextBuildingId++);
                 buildings.Add(building);
             }
             else
@@ -336,6 +377,14 @@ namespace MMO_RPG
             other.bases = new List<Base>();
             other.objects = new List<NeutralObjects>();
             other.TerrainMap = new TerrainMap(other.width, other.height);
+            other.buildings = new List<Building>();
+            other.nextBaseId = 0;
+            other.nextBuildingId = 0;
+            newField.nextUnitId = other.nextUnitId;
+            newField.buildings = other.buildings;
+
+            newField.nextBaseId = other.nextBaseId;
+            newField.nextBuildingId = other.nextBuildingId;
 
             foreach (Unit unit in newField.units)
             {
@@ -612,6 +661,14 @@ namespace MMO_RPG
             foreach (Base gameBase in bases.ToArray())
             {
                 yield return gameBase;
+            }
+        }
+
+        public IEnumerable<Building> GetBuildings()
+        {
+            foreach (Building building in buildings)
+            {
+                yield return building;
             }
         }
 
