@@ -108,33 +108,57 @@ namespace MMO_RPG
             unit.SetTerrainDefenseBonus(terrain.GetDefenseBonus(unit));
             unit.SetTerrainSpeedBonus(terrain.GetSpeedModifier(unit));
             NeutralObjects neutral = gameField.GetNeutral(x, y);
+
             if (neutral != null)
             {
-                logger.Log(new LogEvent(
-                                        "INFO",
-                                        "ENV",
-                                        $"Unit {unit.ID} encountered {neutral}"
-                ));
+                int oldHealth = unit.Health.Current;
+                int oldResources = unit.CollectResources;
+                int oldDamage = unit.Attack.Damage;
+                int oldRange = unit.AttackRange.Current;
+                int oldSpeed = unit.MoveSpeed.Current;
+
                 switch (neutral.GetNeutralType())
                 {
-                    case NeutralType.Altar:
-                        unit = unit * (Altar)neutral;
-                        RemoveNeutral(neutral);
-                        break;
                     case NeutralType.Chest:
                         unit = unit + (Chest)neutral;
-                        RemoveNeutral(neutral);
                         break;
-                    case NeutralType.Source:
-                        unit = unit ^ (EnergySource)neutral;
-                        RemoveNeutral(neutral);
-                        break;
+
                     case NeutralType.Trap:
                         unit = unit - (Trap)neutral;
-                        RemoveNeutral(neutral);
+                        break;
+
+                    case NeutralType.Altar:
+                        unit = unit * (Altar)neutral;
+                        break;
+
+                    case NeutralType.Source:
+                        unit = unit ^ (EnergySource)neutral;
                         break;
                 }
+
+                logger.Log(new LogEvent(
+                    "INFO",
+                    "ENV",
+                    $"Unit {unit.ID} interacted with {neutral.GetNeutralType()}. " +
+                    $"HP: {oldHealth} -> {unit.Health.Current}, " +
+                    $"Resources: {oldResources} -> {unit.CollectResources}, " +
+                    $"Damage: {oldDamage} -> {unit.Attack.Damage}, " +
+                    $"Range: {oldRange} -> {unit.AttackRange.Current}, " +
+                    $"Speed: {oldSpeed} -> {unit.MoveSpeed.Current}"
+                ));
+
+                if (oldHealth > 0 && unit.Health.IsDead())
+                {
+                    logger.Log(new LogEvent(
+                        "ALERT",
+                        "ENV",
+                        $"Unit {unit.ID} died from {neutral.GetNeutralType()}"
+                    ));
+                }
+
+                RemoveNeutral(neutral);
             }
+
         }
 
         public void AttackUnit(int attackerId, int targetId)
@@ -162,6 +186,16 @@ namespace MMO_RPG
             if (!ReferenceEquals(gameField.GetUnit(unitDefense.X, unitDefense.Y), unitDefense))
             {
                 throw new InvalidOperationException("Defender is not on the field");
+            }
+
+            if (unitAttack.Health.IsDead())
+            {
+                throw new InvalidOperationException("Dead unit cannot attack");
+            }
+
+            if (unitDefense.Health.IsDead())
+            {
+                throw new InvalidOperationException("Target unit is already dead");
             }
 
             int distance = Math.Abs(unitAttack.X - unitDefense.X) + Math.Abs(unitAttack.Y - unitDefense.Y);
@@ -208,6 +242,16 @@ namespace MMO_RPG
             if (!ReferenceEquals(gameField.GetBase(gameBase.X, gameBase.Y), gameBase))
             {
                 throw new InvalidOperationException("Base does not exist on the field");
+            }
+
+            if (unit.Health.IsDead())
+            {
+                throw new InvalidOperationException("Dead unit cannot attack");
+            }
+
+            if (gameBase.Health.IsDead())
+            {
+                throw new InvalidOperationException("Base is already destroyed");
             }
 
             int distance = Math.Abs(unit.X - gameBase.X) + Math.Abs(unit.Y - gameBase.Y);

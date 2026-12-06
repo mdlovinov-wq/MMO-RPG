@@ -7,7 +7,7 @@ namespace MMO_RPG
     {
         public string Format(LogEvent logEvent)
         {
-            return $"[{logEvent.Timestamp:yyyy:MM:dd HH:mm::ss}] " +
+            return $"[{logEvent.Timestamp:yyyy-MM-dd HH:mm::ss}] " +
                    $"[{logEvent.Level}] " +
                    $"[{logEvent.Source}] " +
                    logEvent.Message;

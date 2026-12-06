@@ -42,6 +42,7 @@ namespace MMO_RPG
             }
         }
 
+
         static void RunLoggingDemo(IGameFacade facade)
         {
             Console.WriteLine("=== Демонстрация 1: Console + TXT ===");
@@ -69,12 +70,15 @@ namespace MMO_RPG
             Console.WriteLine("\n=== Демонстрация 4: CSV -> TXT ===");
 
             facade.ProcessInput("set format csv");
-            facade.ProcessInput("stats unit 0");
+
+            facade.ProcessInput("build Tavern at 4,4");
 
             facade.ProcessInput("set format text");
-            facade.ProcessInput("stats base 0");
+
+            facade.ProcessInput("create unit Tank base 0 at 3,3");
 
             Console.WriteLine("\nДемонстрация завершена.");
         }
+
     }
 }
