@@ -16,5 +16,7 @@ namespace MMO_RPG
         string GetStats(string objectType, int id);
         string ProcessInput(string input);
         void DepositResources(int unitId, int baseId);
+        void SetFormat(FormatType type);
+        void SetLogger(string type, string filePath);
     }
 }

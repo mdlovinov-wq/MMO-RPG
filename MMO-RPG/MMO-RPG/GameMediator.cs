@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
 namespace MMO_RPG
 {
@@ -390,6 +391,30 @@ namespace MMO_RPG
             }
 
             unit.Notify(new UnitEvent(unit, UnitEventType.Resources));
+        }
+
+        public void SetFormat(FormatType type)
+        {
+            LoggerProxy logger = new LoggerProxy();
+            switch (type)
+            {
+                case FormatType.Csv:
+                    logger.SetFormatter(new CsvFormatter());
+                    break;
+                case FormatType.Text:
+                    logger.SetFormatter(new TextFormatter());
+                    break;
+                case FormatType.Json:
+                    logger.SetFormatter(new JsonFormatter());
+                    break;
+            }
+        }
+
+        public void SetLogger(string type, string filePath)
+        {
+            LoggerProxy logger = new LoggerProxy();
+
+            logger.SetLogger(type, filePath);
         }
     }
 }

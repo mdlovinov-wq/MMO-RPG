@@ -87,5 +87,15 @@ namespace MMO_RPG
         {
             mediator.DepositResources(unitId, baseId);
         }
+
+        public void SetFormat(FormatType type)
+        {
+            mediator.SetFormat(type);
+        }
+
+        public void SetLogger(string type, string filePath = null)
+        {
+            mediator.SetLogger(type, filePath);
+        }
     }
 }
