@@ -205,5 +205,13 @@ namespace MMO_RPG
             }
             Armor = new Armor(Armor.Current + amount);
         }
+
+        public override string ToString()
+        {
+            return $"Unit {ID}: {GetUnitType()}, " +
+                   $"Position: ({X}, {Y}), " +
+                   $"HP: {Health.Current}/{Health.Max}, " +
+                   $"Armor: {Armor.Current}";
+        }
     }
 }

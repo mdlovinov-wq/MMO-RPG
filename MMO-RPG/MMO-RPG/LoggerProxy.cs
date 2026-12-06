@@ -32,6 +32,7 @@ namespace MMO_RPG
                 case "file":
                     currentLogger = new FileLogger(path, formatter);
                     loggerType = "file";
+                    filePath = path;
                     break;
 
                 case "null":

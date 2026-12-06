@@ -226,5 +226,14 @@ namespace MMO_RPG
         {
             return BuildingType.Base;
         }
+
+        public override string ToString()
+        {
+            return $"Base {ID}, " +
+                   $"Position: ({X}, {Y}), " +
+                   $"HP: {Health.Current}/{Health.Max}, " +
+                   $"Resources: {Resources}, " +
+                   $"Units: {units.Count}/{MaxUnits}";
+        }
     }
 }

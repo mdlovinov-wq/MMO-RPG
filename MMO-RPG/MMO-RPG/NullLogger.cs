@@ -2,7 +2,7 @@
 
 namespace MMO_RPG
 {
-    public class NullLogger : ILogger
+    internal class NullLogger : ILogger
     {
         public void Log(LogEvent logEvent)
         {

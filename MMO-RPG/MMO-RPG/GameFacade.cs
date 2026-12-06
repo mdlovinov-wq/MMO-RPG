@@ -79,9 +79,21 @@ namespace MMO_RPG
             {
                 throw new ArgumentException("Command cannot be empty");
             }
+                
 
-            ICommand command = handler.Handle(input);
-            return command.Execute();
+            mediator.Log("INFO", "USER", $"Command: {input}");
+
+            try
+            {
+                ICommand command = handler.Handle(input);
+                return command.Execute();
+            }
+            catch (Exception ex)
+            {
+                mediator.Log("ERROR", "USER", $"Command failed: {input}. Reason: {ex.Message}");
+
+                throw;
+            }
         }
 
         public void DepositResources(int unitId, int baseId)

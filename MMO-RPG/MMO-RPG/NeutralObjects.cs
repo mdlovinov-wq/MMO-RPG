@@ -35,5 +35,12 @@ namespace MMO_RPG
         public abstract NeutralType GetNeutralType();
 
         public abstract NeutralObjects Clone();
+
+        public override string ToString()
+        {
+            return $"Neutral object: {GetNeutralType()}, " +
+                   $"Position: ({X}, {Y})";
+        }
+
     }
 }

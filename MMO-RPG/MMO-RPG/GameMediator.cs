@@ -7,6 +7,7 @@ namespace MMO_RPG
     internal class GameMediator
     {
         private readonly GameField gameField;
+        private readonly LoggerProxy logger = new LoggerProxy();
         public GameMediator(GameField gameField)
         {
             if (gameField == null)
@@ -43,6 +44,11 @@ namespace MMO_RPG
 
             Unit unit = gameBase.CreateUnit(factory, x, y);
             gameField.AddUnit(unit, x, y);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "BASE",
+                                    $"Created: {unit}"
+            ));
             return unit;
         }
 
@@ -63,7 +69,11 @@ namespace MMO_RPG
             {
                 gameField.AddBuilding(building, x, y);
             }
-
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "BASE",
+                                    $"Built {type} at ({x}, {y})"
+            ));
             return building;
         }
 
@@ -90,11 +100,21 @@ namespace MMO_RPG
 
             }
             gameField.MoveUnit(unit, x, y);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "UNIT",
+                                    $"Moved: {unit}"
+            ));
             unit.SetTerrainDefenseBonus(terrain.GetDefenseBonus(unit));
             unit.SetTerrainSpeedBonus(terrain.GetSpeedModifier(unit));
             NeutralObjects neutral = gameField.GetNeutral(x, y);
             if (neutral != null)
             {
+                logger.Log(new LogEvent(
+                                        "INFO",
+                                        "ENV",
+                                        $"Unit {unit.ID} encountered {neutral}"
+                ));
                 switch (neutral.GetNeutralType())
                 {
                     case NeutralType.Altar:
@@ -152,6 +172,21 @@ namespace MMO_RPG
 
             int damage = unitAttack.Attack.CalculateDamage(unitDefense.Armor, new DamageResist(unitDefense.EffectiveDamageResist));
             unitDefense.TakeDamage(damage);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "COMBAT",
+                                     $"Unit {attackerId} attacked unit {targetId}, " +
+                                    $"damage: {damage}, remaining HP: {unitDefense.Health.Current}"
+                                    ));
+
+            if (unitDefense.Health.IsDead())
+            {
+                logger.Log(new LogEvent(
+                    "ALERT",
+                    "COMBAT",
+                    $"Unit {targetId} died"
+                ));
+            }
         }
 
         public void AttackBase(int attackerId, int baseId)
@@ -182,6 +217,21 @@ namespace MMO_RPG
             }
             int damage = unit.Attack.CalculateDamage(new Armor(0), gameBase.DefenseLevel);
             gameBase.TakeDamage(damage);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "COMBAT",
+                                    $"Unit {attackerId} attacked base {baseId}, " +
+                                    $"damage: {damage}, remaining HP: {gameBase.Health.Current}"
+            ));
+
+            if (gameBase.Health.IsDead())
+            {
+                logger.Log(new LogEvent(
+                    "ALERT",
+                    "COMBAT",
+                    $"Base {baseId} destroyed"
+                ));
+            }
         }
 
         public void CreateNeutral(NeutralType type, int x, int y, int resources)
@@ -219,6 +269,11 @@ namespace MMO_RPG
             }
 
             gameField.AddNeutralObject(neutral, neutral.X, neutral.Y);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "ENV",
+                                    $"Created neutral object {type} at ({x}, {y})"
+            ));
         }
 
         public void RemoveNeutral(NeutralObjects neutral)
@@ -248,6 +303,11 @@ namespace MMO_RPG
             }
 
             unit.Health.Increase(amount);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "UNIT",
+                                    $"Unit {unitId} healed. HP: {unit.Health.Current}/{unit.Health.Max}"
+));
         }
 
         public void Research(int baseId, ResearchType type)
@@ -255,6 +315,11 @@ namespace MMO_RPG
             Base gameBase = gameField.BaseById(baseId);
 
             gameBase.Research(type);
+            logger.Log(new LogEvent(
+                                    "INFO",
+                                    "BASE",
+                                    $"Research completed: {type}. {gameBase}"
+            ));
         }
 
         public string GetStats(string objectType, int id)
@@ -395,7 +460,6 @@ namespace MMO_RPG
 
         public void SetFormat(FormatType type)
         {
-            LoggerProxy logger = new LoggerProxy();
             switch (type)
             {
                 case FormatType.Csv:
@@ -411,10 +475,13 @@ namespace MMO_RPG
         }
 
         public void SetLogger(string type, string filePath)
-        {
-            LoggerProxy logger = new LoggerProxy();
-
+        { 
             logger.SetLogger(type, filePath);
+        }
+
+        public void Log(string level, string source, string message)
+        {
+            logger.Log(new LogEvent(level, source, message));
         }
     }
 }
