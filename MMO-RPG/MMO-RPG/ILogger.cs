@@ -2,7 +2,7 @@
 
 namespace MMO_RPG
 {
-    interface ILogger
+    internal interface ILogger
     {
 
         void Log(LogEvent logEvent);

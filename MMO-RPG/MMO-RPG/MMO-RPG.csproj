@@ -69,6 +69,7 @@
     <Compile Include="DepositHandler.cs" />
     <Compile Include="Direction.cs" />
     <Compile Include="EnergySource.cs" />
+    <Compile Include="FileLogger.cs" />
     <Compile Include="Handler.cs" />
     <Compile Include="HealCommand.cs" />
     <Compile Include="HealHandler.cs" />
@@ -77,6 +78,7 @@
     <Compile Include="ILogger.cs" />
     <Compile Include="JsonFormatter.cs" />
     <Compile Include="LogEvent.cs" />
+    <Compile Include="LoggerProxy.cs" />
     <Compile Include="MoveCommand.cs" />
     <Compile Include="MoveHandler.cs" />
     <Compile Include="NeutralCommand.cs" />
