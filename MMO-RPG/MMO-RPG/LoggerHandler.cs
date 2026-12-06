@@ -48,16 +48,18 @@ namespace MMO_RPG
                 if (loggerType == "file")
                 {
                     if (parts.Length != 4)
-                        throw new ArgumentException(
-                            "Usage: set log file <path>");
+                    {
+                        throw new ArgumentException("Usage: set log file <path>");
+                    }
 
                     filePath = parts[3];
                 }
                 else if (loggerType == "console" || loggerType == "null")
                 {
                     if (parts.Length != 3)
-                        throw new ArgumentException(
-                            "Usage: set log <console/null>");
+                    {
+                        throw new ArgumentException("Usage: set log <console/null>");
+                    }
                 }
                 else
                 {
