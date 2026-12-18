@@ -351,7 +351,7 @@ namespace MMO_RPG
                                     "INFO",
                                     "UNIT",
                                     $"Unit {unitId} healed. HP: {unit.Health.Current}/{unit.Health.Max}"
-));
+            ));
         }
 
         public void Research(int baseId, ResearchType type)
