@@ -103,6 +103,27 @@ namespace MMO_RPG
             return unit;
         }
 
+        public void RestoreUnit(Unit unit)
+        {
+            if (unit == null)
+            { 
+                throw new ArgumentNullException(nameof(unit)); 
+            }
+
+            if (units.Count >= MaxUnits)
+            {
+                throw new InvalidOperationException("Limit of units has been reached");
+
+            }
+            if (units.Contains(unit))
+            {
+                throw new InvalidOperationException("Unit already belongs to this base");
+            }
+                
+            units.Add(unit);
+            unit.Subscribe(this);
+        }
+
         public void RegisterClonedUnit(Unit unit)
         {
             if (unit == null)
@@ -234,6 +255,12 @@ namespace MMO_RPG
                    $"HP: {Health.Current}/{Health.Max}, " +
                    $"Resources: {Resources}, " +
                    $"Units: {units.Count}/{MaxUnits}";
+        }
+
+        public void RestoreUpgrades(bool efficientProduction, bool improvedArmor)
+        {
+            HasEfficientProduction = efficientProduction;
+            HasImprovedArmor = improvedArmor;
         }
     }
 }

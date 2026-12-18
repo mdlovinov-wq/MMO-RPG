@@ -9,7 +9,7 @@ namespace MMO_RPG
 
         private readonly string filepath;
         private readonly ILogFormatter formatter;
-
+ 
         public FileLogger(string filepath, ILogFormatter formatter)
         {
             if (string.IsNullOrWhiteSpace(filepath))

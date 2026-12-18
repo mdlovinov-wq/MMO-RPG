@@ -40,28 +40,7 @@ namespace MMO_RPG
                 {
                     TerrainType type = other.GetTerrain(x, y).GetTerrainType();
 
-                    ITerrain terrain;
-
-                    switch (type)
-                    {
-                        case TerrainType.Forest:
-                            terrain = new Forest();
-                            break;
-
-                        case TerrainType.Swamp:
-                            terrain = new Swamp();
-                            break;
-
-                        case TerrainType.Mountain:
-                            terrain = new Mountains();
-                            break;
-
-                        default:
-                            terrain = new Plain();
-                            break;
-                    }
-
-                    SetTerrain(x, y, terrain);
+                    SetTerrain(x, y, type);
                 }
             }
         }
@@ -75,8 +54,27 @@ namespace MMO_RPG
 
         }
 
-        public void SetTerrain(int x, int y, ITerrain terrain)
+        public void SetTerrain(int x, int y, TerrainType type)
         {
+            ITerrain terrain;
+            switch (type)
+            {
+                case TerrainType.Forest:
+                    terrain = new Forest();
+                    break;
+
+                case TerrainType.Swamp:
+                    terrain = new Swamp();
+                    break;
+
+                case TerrainType.Mountain:
+                    terrain = new Mountains();
+                    break;
+
+                default:
+                    terrain = new Plain();
+                    break;
+            }
             ValidateCoordinates(x, y);
             if (terrain == null)
             {

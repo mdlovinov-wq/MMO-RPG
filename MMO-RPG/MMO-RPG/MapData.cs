@@ -7,7 +7,7 @@ namespace MMO_RPG
 
         public int Width { get; set; }
         public int Height { get; set; }
-        public TerrainMap TerrainMap { get; set; }
+        public TerrainType[][] Types { get; set; }
         public int MaxUnits { get; set; }
         public int MaxBases { get; set; }
         public int MaxBuildings { get; set; }

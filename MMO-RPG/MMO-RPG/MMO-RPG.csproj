@@ -49,6 +49,7 @@
     <Compile Include="AttackRangeBoost.cs" />
     <Compile Include="AttackSpeed.cs" />
     <Compile Include="Base.cs" />
+    <Compile Include="BaseData.cs" />
     <Compile Include="BaseFactory.cs" />
     <Compile Include="BountyHunter.cs" />
     <Compile Include="BountyHunterFactory.cs" />
@@ -72,6 +73,8 @@
     <Compile Include="FileLogger.cs" />
     <Compile Include="FormatCommand.cs" />
     <Compile Include="FormatType.cs" />
+    <Compile Include="BuildingData.cs" />
+    <Compile Include="GameMemento.cs" />
     <Compile Include="Handler.cs" />
     <Compile Include="HealCommand.cs" />
     <Compile Include="HealHandler.cs" />
@@ -83,9 +86,11 @@
     <Compile Include="LoggerCommand.cs" />
     <Compile Include="LoggerHandler.cs" />
     <Compile Include="LoggerProxy.cs" />
+    <Compile Include="MapData.cs" />
     <Compile Include="MoveCommand.cs" />
     <Compile Include="MoveHandler.cs" />
     <Compile Include="NeutralCommand.cs" />
+    <Compile Include="NeutralData.cs" />
     <Compile Include="NeutralHandler.cs" />
     <Compile Include="NullLogger.cs" />
     <Compile Include="ResearchCommand.cs" />
@@ -95,6 +100,7 @@
     <Compile Include="StatsHandler.cs" />
     <Compile Include="TargetType.cs" />
     <Compile Include="TextFormatter.cs" />
+    <Compile Include="UnitData.cs" />
     <Compile Include="UnitFactoryCreator.cs" />
     <Compile Include="Forest.cs" />
     <Compile Include="Fortress.cs" />

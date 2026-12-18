@@ -213,5 +213,23 @@ namespace MMO_RPG
                    $"HP: {Health.Current}/{Health.Max}, " +
                    $"Armor: {Armor.Current}";
         }
+
+        public void RestoreFromData(UnitData data)
+        {
+            Health = new Health(data.MaxHealth);
+            Health.Decrease(data.MaxHealth - data.CurrentHealth);
+
+            Armor = new Armor(data.CurrentArmor);
+            Attack = new Attack(data.Damage);
+            AttackRange = new AttackRange(data.CurrentAttackRange);
+            AttackSpeed = new AttackSpeed(data.CurrentAttackSpeed);
+            DamageResist = new DamageResist(data.CurrentDamageResist);
+            MoveSpeed = new MoveSpeed(data.CurrentMoveSpeed);
+
+            TerrainDefenseBonus = data.TerrainDefenseBonus;
+            TerrainSpeedBonus = data.TerrainSpeedBonus;
+            CollectResources = data.CollectResources;
+            ID = data.ID;
+        }
     }
 }

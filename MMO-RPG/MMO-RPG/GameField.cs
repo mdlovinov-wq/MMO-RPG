@@ -699,5 +699,72 @@ namespace MMO_RPG
             }
             throw new ArgumentException($"Building with ID {buildingId} does not exist");
         }
+
+        public int GetMaxUnits()
+        {
+            return maxUnits;
+        }
+
+        public int GetMaxBases()
+        {
+            return maxUnits;
+        }
+
+        public int GetMaxBuildings()
+        {
+            return maxUnits;
+        }
+
+        public int GetNextUnitId()
+        {
+            return nextUnitId;
+        }
+
+        public int GetNextBaseId()
+        {
+            return nextBaseId;
+        }
+
+        public int GetNextBuildingId()
+        {
+            return nextBuildingId;
+        }
+
+        public int NeutralCount()
+        {
+            return objects.Count;
+        }
+
+        public int BuildingsCount()
+        {
+            return buildings.Count;
+        }
+
+        public void SetNextUnitId(int id)
+        {
+            if (id < 0)
+            {
+                throw new ArgumentException("ID cannot be negative");
+            }
+            nextUnitId = id;
+        }
+
+        public void SetNextBaseId(int id)
+        {
+            if (id < 0)
+            {
+                throw new ArgumentException("ID cannot be negative");
+            }
+            nextBaseId = id;
+        }
+
+        public void SetNextBuildingId(int id)
+        {
+            if (id < 0)
+            {
+                throw new ArgumentException("ID cannot be negative");
+            }
+            nextBuildingId = id;
+        }
     }
 }

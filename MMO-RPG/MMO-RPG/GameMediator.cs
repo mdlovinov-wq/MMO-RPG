@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Resources;
+using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Runtime.Serialization;
 
 namespace MMO_RPG
 {
     internal class GameMediator
     {
-        private readonly GameField gameField;
+        private GameField gameField;
         private readonly LoggerProxy logger = new LoggerProxy();
         public GameMediator(GameField gameField)
         {
@@ -526,6 +529,262 @@ namespace MMO_RPG
         public void Log(string level, string source, string message)
         {
             logger.Log(new LogEvent(level, source, message));
+        }
+
+        public GameMemento CreateMemento()
+        {
+            GameMemento memento = new GameMemento
+            {
+                UnitsData = new List<UnitData>(),
+                BasesData = new List<BaseData>(),
+                MapData = new MapData(),
+                NeutralsData = new List<NeutralData>(),
+                BuildingsData = new List<BuildingData>(),
+
+                Version = 1
+            };
+
+            for (int i = 0; i < gameField.UnitsCount(); i++)
+            {
+                Unit unit = gameField.GetUnit(i);
+                UnitData data = new UnitData
+                {
+                    X = unit.X,
+                    Y = unit.Y,
+                    Type = unit.GetUnitType(),
+                    CurrentHealth = unit.Health.Current,
+                    MaxHealth = unit.Health.Max,
+                    CurrentArmor = unit.Armor.Current,
+                    Damage = unit.Attack.Damage,
+                    CurrentAttackRange = unit.AttackRange.Current,
+                    CurrentAttackSpeed = unit.AttackSpeed.Current,
+                    CurrentDamageResist = unit.DamageResist.Current,
+                    CurrentMoveSpeed = unit.MoveSpeed.Current,
+                    TerrainDefenseBonus = unit.TerrainDefenseBonus,
+                    TerrainSpeedBonus = unit.TerrainSpeedBonus,
+                    CollectResources = unit.CollectResources,
+                    ID = unit.ID
+                };
+
+                memento.UnitsData.Add(data);
+            }
+
+            for (int i = 0; i < gameField.BasesCount(); i++)
+            {
+                Base gameBase = gameField.GetBase(i);
+                BaseData data = new BaseData
+                {
+                    X = gameBase.X,
+                    Y = gameBase.Y,
+                    CurrentHealth = gameBase.Health.Current,
+                    ID = gameBase.ID,
+                    MaxHealth = gameBase.Health.Max,
+                    DefenseLevel = gameBase.DefenseLevel.Current,
+                    MaxUnits = gameBase.MaxUnits,
+                    Resources = gameBase.Resources,
+                    HasEfficientProduction = gameBase.HasEfficientProduction,
+                    HasImprovedArmor = gameBase.HasImprovedArmor,
+                    UnitsId = new List<int>()
+                };
+                for (int j = 0; j < gameField.UnitsCount(); j++)
+                {
+                    Unit unit = gameField.GetUnit(j);
+                    if (gameBase.IsUnitInBase(unit))
+                    {
+                        data.UnitsId.Add(unit.ID);
+                    }
+                }
+
+                memento.BasesData.Add(data);
+            }
+
+            memento.MapData.Width = gameField.Width;
+            memento.MapData.Height = gameField.Height;
+            memento.MapData.Types = new TerrainType[gameField.Width][];
+            for (int x = 0; x < gameField.Width; x++)
+            {
+                memento.MapData.Types[x] = new TerrainType[gameField.Height];
+                for (int y = 0; y < gameField.Height; y++)
+                {
+                    memento.MapData.Types[x][y] =
+                        gameField.TerrainMap.GetTerrain(x, y).GetTerrainType();
+                }
+            }
+            memento.MapData.MaxUnits = gameField.GetMaxUnits();
+            memento.MapData.MaxBases = gameField.GetMaxBases();
+            memento.MapData.MaxBuildings = gameField.GetMaxBuildings();
+            memento.MapData.NextUnitId = gameField.GetNextUnitId();
+            memento.MapData.NextBaseId = gameField.GetNextBaseId();
+            memento.MapData.NextBuildingId = gameField.GetNextBuildingId();
+
+            for (int i = 0; i < gameField.NeutralCount(); i++)
+            {
+                NeutralObjects neutral = gameField.GetNeutral(i);
+                NeutralData data = new NeutralData
+                {
+                    X = neutral.X,
+                    Y = neutral.Y,
+                    Type = neutral.GetNeutralType(),
+                };
+                if (neutral is Chest chest)
+                {
+                    data.Resources = chest.Resources;
+                }
+                memento.NeutralsData.Add(data);
+            }
+
+            for (int i = 0; i < gameField.BuildingsCount(); i++)
+            {
+                Building building = gameField.GetBuilding(i);
+                BuildingData data = new BuildingData
+                {
+                    X = building.X,
+                    Y = building.Y,
+                    ID = building.ID,
+                    Type = building.GetBuildingType()
+                };
+
+                memento.BuildingsData.Add(data);
+            }
+
+            return memento;
+
+        }
+
+        public void Restore(GameMemento memento)
+        {
+            if (memento == null)
+                throw new ArgumentNullException(nameof(memento));
+
+            if (memento.Version != 1)
+                throw new InvalidOperationException("Неподдерживаемая версия сохранения.");
+
+            if (memento.MapData == null ||
+                memento.UnitsData == null ||
+                memento.BasesData == null ||
+                memento.NeutralsData == null ||
+                memento.BuildingsData == null)
+            {
+                throw new InvalidOperationException("Сохранение содержит неполные данные.");
+            }
+
+            int width = memento.MapData.Width;
+            int height = memento.MapData.Height;
+            int maxUnits = memento.MapData.MaxUnits;
+            int maxBases = memento.MapData.MaxBases;
+            int maxBuildings = memento.MapData.MaxBuildings;
+            int unitsCount = memento.UnitsData.Count;
+            int basesCount = memento.BasesData.Count;
+            int buildingsCount = memento.BuildingsData.Count;
+
+            GameField newField = new GameField(width, height, maxUnits,
+                maxBases, maxBuildings);
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    TerrainType type = memento.MapData.Types[x][y];
+                    newField.TerrainMap.SetTerrain(x, y, type);
+                }
+            }
+
+            for (int i = 0; i < basesCount; i++)
+            {
+                int x = memento.BasesData[i].X;
+                int y = memento.BasesData[i].Y;
+                int maxBaseUnits = memento.BasesData[i].MaxUnits;
+                Health health = new Health(memento.BasesData[i].MaxHealth);
+                health.Decrease(memento.BasesData[i].MaxHealth - memento.BasesData[i].CurrentHealth);
+                DamageResist damageResist = new DamageResist(memento.BasesData[i].DefenseLevel);
+                int resources = memento.BasesData[i].Resources;
+                int Id = memento.BasesData[i].ID;
+
+                Base newBase = new Base(x, y, maxBaseUnits, health, damageResist, resources);
+                newBase.RestoreUpgrades(memento.BasesData[i].HasEfficientProduction,
+                                        memento.BasesData[i].HasImprovedArmor);
+                newField.AddBase(newBase, x, y);
+                newBase.SetId(Id);
+            }
+
+            for (int i = 0; i < buildingsCount; i++)
+            {
+                int x = memento.BuildingsData[i].X;
+                int y = memento.BuildingsData[i].Y;
+                BuildingType type = memento.BuildingsData[i].Type;
+                int Id = memento.BuildingsData[i].ID;
+
+                IBuildingFactory factory = BuildingFactoryCreator.GetFactory(type);
+                Building newBuilding = factory.CreateBuilding(x, y);
+                newField.AddBuilding(newBuilding, x, y);
+                newBuilding.SetId(Id);
+            }
+
+            foreach (UnitData data in memento.UnitsData)
+            {
+                IUnitFactory factory = UnitFactoryCreator.GetFactory(data.Type);
+
+                Unit newUnit = factory.CreateUnit(data.X, data.Y);
+                newUnit.RestoreFromData(data);
+
+                newField.AddUnit(newUnit, data.X, data.Y);
+                newUnit.SetID(data.ID);
+            }
+
+            foreach (NeutralData data in memento.NeutralsData)
+            {
+                NeutralObjects neutral;
+                switch (data.Type)
+                {
+                    case NeutralType.Chest:
+                        if (data.Resources <= 0)
+                        {
+                            throw new ArgumentException("Resources must be positive");
+                        }
+                        neutral = new Chest(data.X, data.Y, data.Resources);
+                        break;
+                    case NeutralType.Altar:
+                        neutral = new Altar(data.X, data.Y);
+                        break;
+                    case NeutralType.Trap:
+                        neutral = new Trap(data.X, data.Y);
+                        break;
+                    case NeutralType.Source:
+                        neutral = new EnergySource(data.X, data.Y);
+                        break;
+                    default:
+                        throw new ArgumentException("Unknown neutral object type");
+                }
+
+                newField.AddNeutralObject(neutral, data.X, data.Y);
+            }
+
+            foreach (BaseData baseData in memento.BasesData)
+            {
+                Base gameBase = newField.BaseById(baseData.ID);
+
+                if (gameBase == null)
+                {
+                    throw new InvalidOperationException($"Base {baseData.ID} not found");
+                }
+                foreach (int unitId in baseData.UnitsId)
+                {
+                    Unit unit = newField.UnitById(unitId);
+
+                    if (unit == null)
+                    {
+                        throw new InvalidOperationException($"Unit {unitId} not found");
+                    }
+
+                    gameBase.RestoreUnit(unit);
+                }
+            }
+
+            newField.SetNextUnitId(memento.MapData.NextUnitId);
+            newField.SetNextBaseId(memento.MapData.NextBaseId);
+            newField.SetNextBuildingId(memento.MapData.NextBuildingId);
+
+            gameField = newField;
         }
     }
 }

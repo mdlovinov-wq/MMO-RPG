@@ -9,6 +9,7 @@ namespace MMO_RPG
 
         public int X { get; set; }
         public int Y { get; set; }
+        public int ID { get; set; }
         public BuildingType Type { get; set; }
 
     }
