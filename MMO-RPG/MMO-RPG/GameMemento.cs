@@ -14,6 +14,7 @@ namespace MMO_RPG
 
         public int Version { get; set; }
         public string CheckSum { get; set; }
+        public string Signature { get; set; }
 
     }
 }
