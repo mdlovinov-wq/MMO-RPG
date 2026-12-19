@@ -707,12 +707,12 @@ namespace MMO_RPG
 
         public int GetMaxBases()
         {
-            return maxUnits;
+            return maxBases;
         }
 
         public int GetMaxBuildings()
         {
-            return maxUnits;
+            return maxBuildings;
         }
 
         public int GetNextUnitId()

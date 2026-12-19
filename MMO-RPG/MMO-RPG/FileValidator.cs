@@ -12,6 +12,37 @@ namespace MMO_RPG
 {
     internal class FileValidator
     {
+        private static void ValidateIds(
+            IEnumerable<int> ids,
+            int nextId,
+            string objectType)
+        {
+            HashSet<int> usedIds = new HashSet<int>();
+
+            foreach (int id in ids)
+            {
+                if (id < 0)
+                {
+                    throw new ArgumentException($"Invalid {objectType} ID: {id}");
+                }
+
+                if (!usedIds.Add(id))
+                {
+                    throw new ArgumentException($"Duplicate {objectType} ID: {id}");
+                }
+
+                if (id >= nextId)
+                {
+                    throw new ArgumentException($"Invalid next ID for {objectType}");
+                }
+            }
+
+            if (nextId < 0)
+            {
+                throw new ArgumentException($"Negative next ID for {objectType}");
+            }
+        }
+
 
         public static void Validate(GameMemento memento)
         {
@@ -81,6 +112,59 @@ namespace MMO_RPG
                     throw new ArgumentException("Invalid terrain row");
                 }
             }
+
+
+            if (memento.UnitsData.Any(x => x == null) ||
+                memento.BasesData.Any(x => x == null) ||
+                memento.BuildingsData.Any(x => x == null))
+            {
+                throw new ArgumentException("Save contains null objects");
+            }
+
+            ValidateIds(memento.UnitsData.Select(u => u.ID),
+                memento.MapData.NextUnitId,
+                "Unit");
+
+            ValidateIds(memento.BasesData.Select(b => b.ID),
+                memento.MapData.NextBaseId,
+                "Base");
+
+            ValidateIds(memento.BuildingsData.Select(b => b.ID),
+                memento.MapData.NextBuildingId,
+                "Building");
+
+
+            HashSet<int> unitIds = new HashSet<int>(memento.UnitsData.Select(u => u.ID));
+
+            HashSet<int> assignedUnits = new HashSet<int>();
+
+            foreach (BaseData baseData in memento.BasesData)
+            {
+                if (baseData.UnitsId == null)
+                {
+                    throw new ArgumentException($"Base {baseData.ID} has no unit list");
+                }
+
+                if (baseData.UnitsId.Count > baseData.MaxUnits)
+                {
+                    throw new ArgumentException($"Base {baseData.ID} exceeds unit limit");
+                }
+
+                foreach (int unitId in baseData.UnitsId)
+                {
+                    if (!unitIds.Contains(unitId))
+                    {
+                        throw new ArgumentException($"Unit {unitId} does not exist");
+                    }
+
+                    if (!assignedUnits.Add(unitId))
+                    {
+                        throw new ArgumentException($"Unit {unitId} is assigned more than once");
+                    }
+                }
+            }
+
+
         }
 
     }

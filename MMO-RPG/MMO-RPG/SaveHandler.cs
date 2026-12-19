@@ -12,8 +12,8 @@ namespace MMO_RPG
         public override ICommand Handle(string input)
         {
             string[] parts = input.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            if (!parts[0].Equals("save", StringComparison.OrdinalIgnoreCase) ||
-                parts.Length == 0)
+            if (parts.Length == 0 ||
+                !parts[0].Equals("save", StringComparison.OrdinalIgnoreCase))
             {
                 return PassToNext(input);
             }
