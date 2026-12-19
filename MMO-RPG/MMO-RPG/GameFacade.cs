@@ -122,5 +122,10 @@ namespace MMO_RPG
         {
             mediator.LoadGame(path);
         }
+
+        public GameField GetGameField()
+        {
+            return mediator.GetGameField();
+        }
     }
 }

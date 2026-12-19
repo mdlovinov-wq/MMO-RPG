@@ -18,7 +18,7 @@ namespace MMO_RPG
         public string Execute()
         {
             facade.SaveGame(path);
-            return $"Game was saved in: {path}";
+            return $"Game was saved to {path}";
         }
     }
 }

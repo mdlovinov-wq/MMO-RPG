@@ -20,5 +20,6 @@ namespace MMO_RPG
         void SetLogger(string type, string filePath);
         void SaveGame(string path);
         void LoadGame(string path);
+        GameField GetGameField();
     }
 }

@@ -1,9 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Resources;
-using System.Runtime.CompilerServices;
-using System.Runtime.ExceptionServices;
-using System.Runtime.Serialization;
 
 namespace MMO_RPG
 {
@@ -791,12 +787,28 @@ namespace MMO_RPG
         {
             GameMemento memento = CreateMemento();
             GameSaver.Save(memento, path);
+
+            logger.Log(new LogEvent(
+                "INFO",
+                "SAVE",
+                $"Game saved to {path}"));
         }
 
         public void LoadGame(string path)
         {
             GameMemento memento = GameLoader.Load(path);
             Restore(memento);
+
+            logger.Log(new LogEvent(
+                "INFO",
+                "LOAD",
+                $"Game loaded from {path}"));
+        }
+
+        public GameField GetGameField()
+        {
+            return gameField;
         }
     }
+
 }

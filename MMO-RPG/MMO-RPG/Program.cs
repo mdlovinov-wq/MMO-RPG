@@ -22,8 +22,14 @@ namespace MMO_RPG
 
             while (true)
             {
+                GameField currentField = facade.GetGameField();
+
                 renderer.RenderGame(
-                    field, field.Width, field.Height, message);
+                    currentField,
+                    currentField.Width,
+                    currentField.Height,
+                    message
+                );
 
                 string input = Console.ReadLine();
 

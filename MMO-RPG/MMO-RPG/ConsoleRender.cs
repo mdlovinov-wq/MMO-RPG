@@ -7,6 +7,10 @@ namespace MMO_RPG
 
         public void Render(GameField gameField, int width, int height)
         {
+            for (int row = 0; row < height + 2; row++)
+            {
+                ClearLine(row);
+            }
             Console.SetCursorPosition(0, 0);
 
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -166,6 +170,7 @@ namespace MMO_RPG
                 if (index < lines.Length)
                 {
                     Console.Write("Press any key for more...");
+                    Console.SetCursorPosition(0, inputRow);
                     Console.ReadKey(true);
                 }
 
