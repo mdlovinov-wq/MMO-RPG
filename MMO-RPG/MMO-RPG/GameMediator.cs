@@ -786,5 +786,17 @@ namespace MMO_RPG
 
             gameField = newField;
         }
+
+        public void SaveGame(string path)
+        {
+            GameMemento memento = CreateMemento();
+            GameSaver.Save(memento, path);
+        }
+
+        public void LoadGame(string path)
+        {
+            GameMemento memento = GameLoader.Load(path);
+            Restore(memento);
+        }
     }
 }

@@ -13,7 +13,7 @@ namespace MMO_RPG
     internal class FileValidator
     {
 
-        public void Validate(GameMemento memento)
+        public static void Validate(GameMemento memento)
         {
             if (memento == null)
             {

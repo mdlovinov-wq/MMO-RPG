@@ -18,5 +18,7 @@ namespace MMO_RPG
         void DepositResources(int unitId, int baseId);
         void SetFormat(FormatType type);
         void SetLogger(string type, string filePath);
+        void SaveGame(string path);
+        void LoadGame(string path);
     }
 }

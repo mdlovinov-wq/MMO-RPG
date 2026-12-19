@@ -10,7 +10,7 @@ namespace MMO_RPG
     internal class GameSaver
     {
 
-        public void Save(GameMemento memento, string path)
+        public static void Save(GameMemento memento, string path)
         {
             if (memento == null)
             {

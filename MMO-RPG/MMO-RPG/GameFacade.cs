@@ -110,5 +110,15 @@ namespace MMO_RPG
         {
             mediator.SetLogger(type, filePath);
         }
+
+        public void SaveGame(string path)
+        {
+            mediator.SaveGame(path);
+        }
+
+        public void LoadGame(string path)
+        {
+            mediator.LoadGame(path);
+        }
     }
 }
