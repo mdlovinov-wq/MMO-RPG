@@ -25,7 +25,9 @@ namespace MMO_RPG
                    .SetNext(new ResearchHandler(this))
                    .SetNext(new DepositHandler(this))
                    .SetNext(new StatsHandler(this))
-                   .SetNext(new LoggerHandler(this));
+                   .SetNext(new LoggerHandler(this))
+                   .SetNext(new SaveHandler(this))
+                   .SetNext(new LoadHandler(this));
         }
 
         public Unit CreateUnit(UnitType type, int baseId, int x, int y)
