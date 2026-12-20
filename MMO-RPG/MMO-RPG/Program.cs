@@ -172,6 +172,44 @@ namespace MMO_RPG
                     == UnitType.Tank,
                 "New unit received correct ID");
 
+
+            Console.WriteLine("\n=== TEST 6: GAME PROGRESS ===");
+
+            Base gameBase = facade.GetGameField().BaseById(0);
+            gameBase.IncreaseResources(10);
+
+            facade.ProcessInput("research EfficientProduction 0");
+            facade.ProcessInput("research ImprovedArmor 0");
+
+            Check(gameBase.HasEfficientProduction,
+                "Efficient production researched");
+
+            Check(gameBase.HasImprovedArmor,
+                "Improved armor researched");
+
+            int savedResources = gameBase.Resources;
+            facade.ProcessInput("save progress.sav");
+
+            Check(File.Exists("progress.sav"),
+                "Progress save file created");
+            gameBase.IncreaseResources(7);
+
+            Check(gameBase.Resources == savedResources + 7,
+                "Resources changed after saving");
+
+            facade.ProcessInput("load progress.sav");
+
+            Base restoredBase = facade.GetGameField().BaseById(0);
+            Check(restoredBase.HasEfficientProduction,
+                "Efficient production restored");
+
+            Check(restoredBase.HasImprovedArmor,
+                "Improved armor restored");
+
+            Check(restoredBase.Resources == savedResources,
+                "Base resources restored");
+
+
             Console.WriteLine("\n=== ALL TESTS PASSED ===");
         }
 
