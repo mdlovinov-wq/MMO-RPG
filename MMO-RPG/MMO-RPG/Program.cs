@@ -1,5 +1,5 @@
-﻿
-using System;
+﻿using System;
+using System.IO;
 
 namespace MMO_RPG
 {
@@ -10,9 +10,9 @@ namespace MMO_RPG
             GameField field = new GameField(10, 10, 50, 10, 15);
             IGameFacade facade = new GameFacade(field);
 
-            if (args.Length > 0 && args[0] == "logdemo")
+            if (args.Length > 0 && args[0] == "savedemo")
             {
-                RunLoggingDemo(facade);
+                RunSaveLoadDemo();
                 Console.ReadKey();
                 return;
             }
@@ -49,42 +49,142 @@ namespace MMO_RPG
         }
 
 
-        static void RunLoggingDemo(IGameFacade facade)
+
+        static void RunSaveLoadDemo()
         {
-            Console.WriteLine("=== Демонстрация 1: Console + TXT ===");
+            IGameFacade facade = new GameFacade(
+                new GameField(10, 10, 50, 10, 15));
 
-            facade.ProcessInput("set log console");
-            facade.ProcessInput("set format text");
+            string savePath = "game1.sav";
+            string corruptedPath = "corrupted.sav";
+            string midPath = "mid.sav";
+
+            facade.ProcessInput("set log file lab5_demo.log");
+
+            Console.WriteLine("=== TEST 1: SAVE GAME ===");
+
             facade.ProcessInput("build Base at 1,1 5");
-
-            Console.WriteLine("\n=== Демонстрация 2: File + JSON ===");
-
-            facade.ProcessInput("set format json");
-            facade.ProcessInput("set log file game_log.jsonl");
             facade.ProcessInput("create unit Knight base 0 at 2,2");
+            facade.ProcessInput("build Wall at 4,4");
+            facade.ProcessInput("create neutral Chest at 5,5 4");
 
-            Console.WriteLine("Логи записаны в game_log.jsonl");
+            string savedUnit = facade.ProcessInput("stats unit 0");
+            string savedBase = facade.ProcessInput("stats base 0");
+            string savedField = facade.ProcessInput("stats field");
 
-            Console.WriteLine("\n=== Демонстрация 3: NullLogger ===");
+            Console.WriteLine(facade.ProcessInput("save " + savePath));
 
-            facade.ProcessInput("set log null");
-            facade.ProcessInput("stats unit 0");
+            Check(File.Exists(savePath),
+                "Save file was created");
 
-            facade.ProcessInput("set log console");
-            facade.ProcessInput("stats base 0");
+            Console.WriteLine("\n=== TEST 2: LOAD GAME ===");
 
-            Console.WriteLine("\n=== Демонстрация 4: CSV -> TXT ===");
+            facade.ProcessInput("move unit 0 right");
 
-            facade.ProcessInput("set format csv");
+            Check(facade.GetGameField().UnitById(0).X == 4,
+                "Unit moved before loading");
 
-            facade.ProcessInput("build Tavern at 4,4");
+            Console.WriteLine(facade.ProcessInput("load " + savePath));
 
-            facade.ProcessInput("set format text");
+            Check(facade.ProcessInput("stats unit 0") == savedUnit,
+                "Unit characteristics restored");
+
+            Check(facade.ProcessInput("stats base 0") == savedBase,
+                "Base characteristics restored");
+
+            Check(facade.ProcessInput("stats field") == savedField,
+                "Field state restored");
+
+            Check(facade.GetGameField().GetBuilding(4, 4) != null,
+                "Building restored");
+
+            Check(facade.GetGameField().GetNeutral(5, 5) != null,
+                "Neutral object restored");
+
+            Console.WriteLine("\n=== TEST 3: CORRUPTED FILE ===");
+
+            File.Copy(savePath, corruptedPath, true);
+
+            string json = File.ReadAllText(corruptedPath);
+            string marker = "\"CheckSum\":\"";
+
+            int index = json.IndexOf( marker, StringComparison.Ordinal);
+
+            Check(index >= 0, "Checksum exists in save file");
+
+            int checksumIndex = index + marker.Length;
+            char[] chars = json.ToCharArray();
+
+            chars[checksumIndex] = chars[checksumIndex] == '0' ? '1' : '0';
+
+            File.WriteAllText(
+                corruptedPath,
+                new string(chars),
+                new System.Text.UTF8Encoding(false));
+
+            GameField fieldBefore = facade.GetGameField();
+            string statsBefore = facade.ProcessInput("stats field");
+
+            bool loadRejected = false;
+
+            try
+            {
+                facade.ProcessInput("load " + corruptedPath);
+            }
+            catch (Exception ex)
+            {
+                loadRejected = true;
+                Console.WriteLine("Expected error: " + ex.Message);
+            }
+
+            Check(loadRejected, "Corrupted save rejected");
+
+            Check(Object.ReferenceEquals(
+                    fieldBefore, facade.GetGameField()),
+                    "Original GameField preserved");
+
+            Check(facade.ProcessInput("stats field") == statsBefore,
+                "Game state unchanged after failed load");
+
+            Console.WriteLine("\n=== TEST 4: SAVE DURING GAME ===");
+
+            facade.ProcessInput("save " + midPath);
+
+            int oldX = facade.GetGameField().UnitById(0).X;
+
+            facade.ProcessInput("move unit 0 right");
+
+            int newX = facade.GetGameField().UnitById(0).X;
+
+            Check(newX > oldX,
+                "Game continued after saving");
+
+            facade.ProcessInput("load " + midPath);
+
+            Check(facade.GetGameField().UnitById(0).X == oldX,
+                "Position restored without restarting");
+
+            Console.WriteLine("\n=== TEST 5: RESTORE IDs ===");
 
             facade.ProcessInput("create unit Tank base 0 at 3,3");
 
-            Console.WriteLine("\nДемонстрация завершена.");
+            Check(facade.GetGameField().UnitById(1).GetUnitType()
+                    == UnitType.Tank,
+                "New unit received correct ID");
+
+            Console.WriteLine("\n=== ALL TESTS PASSED ===");
         }
+
+        static void Check(bool condition, string description)
+        {
+            if (!condition)
+            {
+                throw new Exception("TEST FAILED: " + description);
+            }
+
+            Console.WriteLine("[PASS] " + description);
+        }
+
 
     }
 }
